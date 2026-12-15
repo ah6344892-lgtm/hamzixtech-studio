@@ -7,6 +7,7 @@ import { faqItems, getPageContent, staticSlugs } from "@/lib/pages-content";
 import { guideSlugFor, GUIDE_UPDATED, formatGuideDate } from "@/lib/guides";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { CategoryIcon, Icon } from "@/components/icons";
 
 // Static professional pages: about, contact, privacy, terms,
 // disclaimer, cookie-policy, dmca, faq, sitemap-page — in every
@@ -97,7 +98,7 @@ export default async function StaticPage({ params }) {
         <JsonLd locale={locale} t={t} slug={page} label={label} />
         <Breadcrumb locale={locale} t={t} label={label} />
         <div className="page-hero">
-          <h1>✉️ {label}</h1>
+          <h1><span className="title-icon" aria-hidden="true"><Icon name="mail" size={28} /></span> {label}</h1>
           <p>{t.responseTime}</p>
         </div>
         <div className="tool-layout">
@@ -115,7 +116,7 @@ export default async function StaticPage({ params }) {
           </div>
           <aside>
             <div className="side-card">
-              <h3>📧 {t.contactInfo}</h3>
+              <h3><Icon name="mail" size={17} /> {t.contactInfo}</h3>
               <p>
                 <a href={`mailto:${site.email}`}>{site.email}</a>
               </p>
@@ -125,7 +126,7 @@ export default async function StaticPage({ params }) {
               </a>
             </div>
             <div className="side-card">
-              <h3>🧰 {t.allTools} ({tools.length})</h3>
+              <h3><Icon name="grid" size={17} /> {t.allTools} ({tools.length})</h3>
               <p className="hint" style={{ marginTop: 0 }}>{t.footerText}</p>
               <Link href={lp("/")}>{t.allTools} →</Link>
             </div>
@@ -151,7 +152,7 @@ export default async function StaticPage({ params }) {
         <JsonLd locale={locale} t={t} slug={page} label={label} faqs={faqs} />
         <Breadcrumb locale={locale} t={t} label={label} />
         <div className="page-hero">
-          <h1>❓ {t.faqTitle}</h1>
+          <h1><span className="title-icon" aria-hidden="true"><Icon name="help" size={28} /></span> {t.faqTitle}</h1>
           <p>{fill(t.blogIntro, { site: site.name })}</p>
         </div>
         <div className="prose">
@@ -179,7 +180,7 @@ export default async function StaticPage({ params }) {
         <JsonLd locale={locale} t={t} slug={page} label={label} />
         <Breadcrumb locale={locale} t={t} label={label} />
         <div className="page-hero">
-          <h1>🗺️ {t.sitemapTitle}</h1>
+          <h1><span className="title-icon" aria-hidden="true"><Icon name="map" size={28} /></span> {t.sitemapTitle}</h1>
           <p>
             {tools.length}+ {t.allTools} · {tools.length} {t.guides} · {categories.length} {t.categories}
           </p>
@@ -203,7 +204,7 @@ export default async function StaticPage({ params }) {
               {categories.map((c) => (
                 <li key={c.slug}>
                   <Link href={lp(`/category/${c.slug}`)}>
-                    {c.icon} {localizedCategory(c, locale).name}
+                    <CategoryIcon slug={c.slug} size={15} /> {localizedCategory(c, locale).name}
                   </Link>
                 </li>
               ))}
@@ -211,7 +212,7 @@ export default async function StaticPage({ params }) {
           </section>
           {categories.map((c) => (
             <section key={c.slug}>
-              <h2>{c.icon} {localizedCategory(c, locale).name}</h2>
+              <h2><CategoryIcon slug={c.slug} size={15} /> {localizedCategory(c, locale).name}</h2>
               <ul>
                 {tools
                   .filter((tool) => tool.category === c.slug)

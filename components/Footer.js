@@ -3,6 +3,7 @@ import site from "@/lib/site";
 import { categories, getTool, popularSlugs } from "@/lib/tools";
 import { getUi, localeNames, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { NewsletterForm } from "./ui-client";
+import { CategoryIcon, Icon, LogoMark } from "./icons";
 
 export default function Footer({ locale = "en" }) {
   const t = getUi(locale);
@@ -26,7 +27,7 @@ export default function Footer({ locale = "en" }) {
       <div className="footer-grid">
         <div className="footer-brand">
           <Link href={lp("/")} className="logo footer-logo">
-            <span className="logo-mark" aria-hidden="true">🧰</span>
+            <LogoMark />
             <span>{site.name}</span>
           </Link>
           <p>{t.footerText}</p>
@@ -47,7 +48,7 @@ export default function Footer({ locale = "en" }) {
             {categories.map((c) => (
               <li key={c.slug}>
                 <Link href={lp(`/category/${c.slug}`)}>
-                  {c.icon} {localizedCategory(c, locale).name}
+                  <span className="footer-cat-icon" data-cat={c.slug} aria-hidden="true"><CategoryIcon slug={c.slug} size={15} /></span> {localizedCategory(c, locale).name}
                 </Link>
               </li>
             ))}
@@ -83,7 +84,7 @@ export default function Footer({ locale = "en" }) {
             {locales.map((code) => (
               <li key={code}>
                 <Link href={localePath(code, "/")} hrefLang={code}>
-                  🌐 {localeNames[code]}
+                  <Icon name="globe" size={15} /> {localeNames[code]}
                 </Link>
               </li>
             ))}

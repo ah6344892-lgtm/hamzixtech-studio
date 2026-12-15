@@ -5,6 +5,7 @@ import HomeSearch from "@/components/HomeSearch";
 import { formatGuideDate, GUIDE_UPDATED, guideReadingMinutes, guideSlugFor } from "@/lib/guides";
 import { fill, getUi, localePath, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { Icon } from "@/components/icons";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -80,7 +81,7 @@ export default async function BlogPage({ params }) {
       </nav>
 
       <div className="page-hero">
-        <h1>📚 {t.blogTitle}</h1>
+        <h1><span className="title-icon" aria-hidden="true"><Icon name="book" size={28} /></span> {t.blogTitle}</h1>
         <p>{fill(t.blogIntro, { site: site.name })}</p>
       </div>
 

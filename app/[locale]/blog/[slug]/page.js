@@ -15,6 +15,7 @@ import {
 } from "@/lib/guides";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { CategoryIcon, Icon } from "@/components/icons";
 
 // One complete guide page per tool, in every language:
 // /blog/<tool-slug>-guide, /ur/blog/<tool-slug>-guide, …
@@ -150,13 +151,13 @@ export default async function GuidePage({ params }) {
       </nav>
 
       <div className="page-hero">
-        {cat && <span className="badge">{category.icon} {cat.name}</span>}
-        <h1>{tool.icon} {title}</h1>
+        {cat && <span className="badge" data-cat={category.slug}><CategoryIcon slug={category.slug} size={14} /> {cat.name}</span>}
+        <h1><span className="title-icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={28} /></span> {title}</h1>
         <div className="guide-meta">
-          <span>✍️ {fill(t.byAuthor, { author: site.name })}</span>
-          <span>🗓️ {t.published}: {formatGuideDate(GUIDE_PUBLISHED, locale)}</span>
-          <span>🔄 {t.updated}: {formatGuideDate(GUIDE_UPDATED, locale)}</span>
-          <span>⏱️ {fill(t.minRead, { min: guideReadingMinutes(tool) })}</span>
+          <span><Icon name="pen" size={15} /> {fill(t.byAuthor, { author: site.name })}</span>
+          <span><Icon name="calendar" size={15} /> {t.published}: {formatGuideDate(GUIDE_PUBLISHED, locale)}</span>
+          <span><Icon name="repeat" size={15} /> {t.updated}: {formatGuideDate(GUIDE_UPDATED, locale)}</span>
+          <span><Icon name="clock" size={15} /> {fill(t.minRead, { min: guideReadingMinutes(tool) })}</span>
         </div>
         <ShareButtons
           url={url}
@@ -170,7 +171,7 @@ export default async function GuidePage({ params }) {
           <p>{intro}</p>
 
           <div className="guide-link-banner">
-            <span>🛠️ {local.name}</span>
+            <span><CategoryIcon slug={tool.category} size={15} /> {local.name}</span>
             <Link className="btn small" href={lp(`/tools/${tool.slug}`)}>
               {t.useTool} →
             </Link>
@@ -236,7 +237,7 @@ export default async function GuidePage({ params }) {
           <p>{conclusion}</p>
 
           <div className="cta-box">
-            <h2>{tool.icon} {local.name}</h2>
+            <h2><span className="title-icon small" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={20} /></span> {local.name}</h2>
             <Link className="btn" href={lp(`/tools/${tool.slug}`)}>
               {fill(t.tryTool, { name: local.name })} →
             </Link>
@@ -245,7 +246,7 @@ export default async function GuidePage({ params }) {
 
         <aside>
           <div className="side-card toc-card">
-            <h3>🧭 {t.toc}</h3>
+            <h3><Icon name="list" size={17} /> {t.toc}</h3>
             <ol>
               {tocItems.map(([id, label]) => (
                 <li key={id}>
@@ -255,12 +256,12 @@ export default async function GuidePage({ params }) {
             </ol>
           </div>
           <div className="side-card">
-            <h3>📚 {t.relatedGuides}</h3>
+            <h3><Icon name="book" size={17} /> {t.relatedGuides}</h3>
             <ul>
               {related.slice(0, 5).map((r) => (
                 <li key={r.slug}>
                   <Link href={lp(`/blog/${guideSlugFor(r.slug)}`)}>
-                    <span aria-hidden="true">{r.icon}</span>{" "}
+                    <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span>{" "}
                     {fill(t.guideTitle, { name: localizedTool(r, locale).name })}
                   </Link>
                 </li>
@@ -268,12 +269,12 @@ export default async function GuidePage({ params }) {
             </ul>
           </div>
           <div className="side-card">
-            <h3>🔥 {t.relatedTools}</h3>
+            <h3><Icon name="flame" size={17} /> {t.relatedTools}</h3>
             <ul>
               {related.slice(0, 5).map((r) => (
                 <li key={r.slug}>
                   <Link href={lp(`/tools/${r.slug}`)}>
-                    <span aria-hidden="true">{r.icon}</span> {localizedTool(r, locale).name}
+                    <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span> {localizedTool(r, locale).name}
                   </Link>
                 </li>
               ))}

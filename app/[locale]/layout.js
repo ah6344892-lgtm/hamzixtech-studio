@@ -1,8 +1,16 @@
 import "../globals.css";
+import { Inter, Plus_Jakarta_Sans, Noto_Nastaliq_Urdu, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display", display: "swap", preload: false });
+const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-urdu", display: "swap", preload: false });
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-arabic", display: "swap", preload: false });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-mono", display: "swap", preload: false });
+const fontClasses = [inter.variable, jakarta.variable, nastaliq.variable, plexArabic.variable, jetbrains.variable].join(" ");
 import site from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { BackToTop, CookieConsent, ToastHost } from "@/components/ui-client";
+import { BackToTop, CookieConsent, MobileBottomNav, ToastHost } from "@/components/ui-client";
 import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
@@ -93,7 +101,7 @@ export default async function LocaleLayout({ children, params }) {
   ];
 
   return (
-    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
+    <html lang={locale} dir={dirFor(locale)} className={fontClasses} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {gaId ? (
@@ -134,6 +142,10 @@ export default async function LocaleLayout({ children, params }) {
           policyHref={localePath(locale, "/cookie-policy")}
         />
         <BackToTop label={t.backToTop} />
+        <MobileBottomNav
+          locale={locale}
+          labels={{ home: t.home, search: t.searchLabel, categories: t.categories, blog: t.blog, favorites: t.favoriteTools }}
+        />
         <ToastHost />
       </body>
     </html>

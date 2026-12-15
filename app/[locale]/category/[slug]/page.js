@@ -5,6 +5,7 @@ import { categories, getCategory, toolsByCategory } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { CategoryIcon } from "@/components/icons";
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>
@@ -85,7 +86,7 @@ export default async function CategoryPage({ params }) {
       </nav>
 
       <div className="page-hero">
-        <h1>{category.icon} {fill(t.freeCategory, { name: cat.name })}</h1>
+        <h1><span className="title-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={28} /></span> {fill(t.freeCategory, { name: cat.name })}</h1>
         <p>{cat.description}</p>
         <p className="hint">{fill(t.categoryCount, { count: categoryTools.length })}</p>
       </div>
@@ -103,7 +104,7 @@ export default async function CategoryPage({ params }) {
         <div className="chips" style={{ justifyContent: "flex-start" }}>
           {otherCategories.map((c) => (
             <Link key={c.slug} href={lp(`/category/${c.slug}`)} className="chip">
-              {c.icon} {localizedCategory(c, locale).name}
+              <CategoryIcon slug={c.slug} size={15} /> {localizedCategory(c, locale).name}
             </Link>
           ))}
         </div>

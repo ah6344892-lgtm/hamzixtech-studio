@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FavoriteButton } from "./personal-tools";
+import { CategoryIcon, Icon } from "./icons";
 
 export default function HomeSearch({ tools, categories, labels, mode = "tools" }) {
   const [query, setQuery] = useState("");
@@ -48,7 +49,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
   return (
     <div>
       <div className="search-wrap">
-        <span className="search-icon" aria-hidden="true">🔍</span>
+        <span className="search-icon" aria-hidden="true"><Icon name="search" size={20} /></span>
         <input
           ref={inputRef}
           id={mode === "tools" ? "tool-search" : undefined}
@@ -72,7 +73,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
           className={`chip${activeCategory === "all" ? " active" : ""}`}
           onClick={() => setActiveCategory("all")}
         >
-          ✨ {labels.all}
+          <Icon name="sparkles" size={15} /> {labels.all}
         </button>
         {categories.map((c) => (
           <button
@@ -81,7 +82,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
             className={`chip${activeCategory === c.slug ? " active" : ""}`}
             onClick={() => setActiveCategory(c.slug)}
           >
-            {c.icon} {c.name}
+            <CategoryIcon slug={c.slug} size={15} /> {c.name}
           </button>
         ))}
       </div>
@@ -109,12 +110,12 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
                   />
                 ) : null}
                 <Link href={tool.href} className="tool-card-main">
-                  <span className="icon" aria-hidden="true">{tool.icon}</span>
+                  <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
                   <span className="badge">{categoryName(tool.category)}</span>
                   <h3>{tool.name}</h3>
                   <p>{tool.shortDesc}</p>
                   {tool.meta ? <span className="guide-card-meta">{tool.meta}</span> : null}
-                  <span className="go">{labels.cta} →</span>
+                  <span className="go">{labels.cta} <Icon name="arrowRight" size={15} /></span>
                 </Link>
               </article>
             ))}
@@ -122,7 +123,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
         </>
       ) : (
         <div className="empty-state">
-          😕 {labels.noResults.replace("{query}", query)}
+          <span className="empty-icon" aria-hidden="true"><Icon name="search" size={34} /></span>{labels.noResults.replace("{query}", query)}
         </div>
       )}
     </div>

@@ -6,6 +6,7 @@ import HomeSearch from "@/components/HomeSearch";
 import { PersonalToolSections } from "@/components/personal-tools";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
+import { CategoryIcon, Icon } from "@/components/icons";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -59,10 +60,10 @@ export default async function HomePage({ params }) {
   };
 
   const whyCards = [
-    ["⚡", t.whyFast, t.whyFastText],
-    ["🔒", t.whyPrivate, t.whyPrivateText],
-    ["🎯", t.whyOne, t.whyOneText],
-    ["💸", t.whyFree, t.whyFreeText],
+    ["zap", t.whyFast, t.whyFastText],
+    ["lock", t.whyPrivate, t.whyPrivateText],
+    ["target", t.whyOne, t.whyOneText],
+    ["gift", t.whyFree, t.whyFreeText],
   ];
 
   return (
@@ -104,9 +105,9 @@ export default async function HomePage({ params }) {
             <span><strong>100%</strong> {t.statFree}</span>
           </div>
           <div className="trust-points" aria-label={`${t.trustFree}, ${t.trustNoSignup}, ${t.trustFiles}`}>
-            <span>✓ {t.trustFree}</span>
-            <span>✓ {t.trustNoSignup}</span>
-            <span>🔒 {t.trustFiles}</span>
+            <span><Icon name="check" size={15} /> {t.trustFree}</span>
+            <span><Icon name="check" size={15} /> {t.trustNoSignup}</span>
+            <span><Icon name="lock" size={15} /> {t.trustFiles}</span>
           </div>
         </div>
       </section>
@@ -127,7 +128,7 @@ export default async function HomePage({ params }) {
 
         <section className="section" aria-labelledby="popular-tools">
           <div className="section-head">
-            <h2 id="popular-tools">🔥 {t.popularTools}</h2>
+            <h2 id="popular-tools"><span className="section-icon" aria-hidden="true"><Icon name="flame" size={20} /></span> {t.popularTools}</h2>
           </div>
           <div className="grid">
             {popularTools.slice(0, 8).map((tool) => (
@@ -138,7 +139,7 @@ export default async function HomePage({ params }) {
 
         <section className="section" aria-labelledby="browse-categories">
           <div className="section-head">
-            <h2 id="browse-categories">🧭 {t.categories}</h2>
+            <h2 id="browse-categories"><span className="section-icon" aria-hidden="true"><Icon name="grid" size={20} /></span> {t.categories}</h2>
           </div>
           <div className="category-grid">
             {categories.map((category) => {
@@ -146,7 +147,7 @@ export default async function HomePage({ params }) {
               const count = toolsByCategory(category.slug).length;
               return (
                 <Link key={category.slug} href={lp(`/category/${category.slug}`)} className="category-card">
-                  <span className="category-icon" aria-hidden="true">{category.icon}</span>
+                  <span className="category-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={25} /></span>
                   <h3>{cat.name}</h3>
                   <p>{cat.tagline}</p>
                   <span className="category-count">{fill(t.toolsCount, { count })}</span>
@@ -163,11 +164,11 @@ export default async function HomePage({ params }) {
             <section key={category.slug} className="section" aria-labelledby={`cat-${category.slug}`}>
               <div className="section-head">
                 <h2 id={`cat-${category.slug}`}>
-                  {category.icon} {cat.name}
+                  <span className="section-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={20} /></span> {cat.name}
                 </h2>
                 <span className="tagline">{cat.tagline}</span>
                 <Link className="view-all" href={lp(`/category/${category.slug}`)}>
-                  {t.viewAll} →
+                  {t.viewAll} <Icon name="arrowRight" size={15} />
                 </Link>
               </div>
               <div className="grid">
@@ -186,7 +187,7 @@ export default async function HomePage({ params }) {
           <div className="why-grid">
             {whyCards.map(([icon, title, text]) => (
               <div className="why-card" key={title}>
-                <span className="icon" aria-hidden="true">{icon}</span>
+                <span className="icon why-icon" aria-hidden="true"><Icon name={icon} size={24} /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>

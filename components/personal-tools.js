@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CategoryIcon, Icon } from "./icons";
 
 const FAVORITES_KEY = "ht-favorite-tools";
 const RECENT_KEY = "ht-recent-tools";
@@ -62,7 +63,7 @@ export function FavoriteButton({ slug, labels }) {
       aria-label={favorite ? labels.remove : labels.add}
       title={favorite ? labels.remove : labels.add}
     >
-      <span aria-hidden="true">{favorite ? "♥" : "♡"}</span>
+      <Icon name="heart" size={19} className={favorite ? "heart-filled" : ""} />
     </button>
   );
 }
@@ -80,11 +81,11 @@ function PersonalCard({ tool, labels }) {
     <article className="tool-card">
       <FavoriteButton slug={tool.slug} labels={labels} />
       <Link href={tool.href} className="tool-card-main">
-        <span className="icon" aria-hidden="true">{tool.icon}</span>
+        <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
         {tool.categoryName ? <span className="badge">{tool.categoryName}</span> : null}
         <h3>{tool.name}</h3>
         <p>{tool.shortDesc}</p>
-        <span className="go">{labels.cta} →</span>
+        <span className="go">{labels.cta} <Icon name="arrowRight" size={15} /></span>
       </Link>
     </article>
   );
@@ -119,7 +120,7 @@ export function PersonalToolSections({ tools, labels }) {
       {favoriteTools.length > 0 && (
         <section className="section personal-section" aria-labelledby="favorite-tools">
           <div className="section-head">
-            <h2 id="favorite-tools">♥ {labels.favoriteTools}</h2>
+            <h2 id="favorite-tools"><span className="section-icon" aria-hidden="true"><Icon name="heart" size={20} /></span> {labels.favoriteTools}</h2>
           </div>
           <div className="grid">
             {favoriteTools.map((tool) => (
@@ -131,7 +132,7 @@ export function PersonalToolSections({ tools, labels }) {
       {recentTools.length > 0 && (
         <section className="section personal-section" aria-labelledby="recent-tools">
           <div className="section-head">
-            <h2 id="recent-tools">🕘 {labels.recentTools}</h2>
+            <h2 id="recent-tools"><span className="section-icon" aria-hidden="true"><Icon name="clock" size={20} /></span> {labels.recentTools}</h2>
           </div>
           <div className="grid">
             {recentTools.map((tool) => (

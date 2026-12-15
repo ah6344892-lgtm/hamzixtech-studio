@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { locales, localeNames, localePath } from "@/lib/i18n";
+import { Icon } from "./icons";
 
 export function ThemeToggle({ darkLabel, lightLabel }) {
   const [theme, setTheme] = useState(null);
@@ -32,7 +33,7 @@ export function ThemeToggle({ darkLabel, lightLabel }) {
       aria-label={isDark ? lightLabel : darkLabel}
       title={isDark ? lightLabel : darkLabel}
     >
-      <span aria-hidden="true">{isDark ? "☀️" : "🌙"}</span>
+      <Icon name={isDark ? "sun" : "moon"} size={20} />
     </button>
   );
 }
@@ -43,7 +44,7 @@ export function LanguageSwitcher({ locale, label }) {
   const neutral = pathname.replace(/^\/(ur|ar|fr|es)(?=\/|$)/, "") || "/";
   return (
     <div className="lang-switcher">
-      <span className="lang-icon" aria-hidden="true">🌐</span>
+      <span className="lang-icon" aria-hidden="true"><Icon name="globe" size={18} /></span>
       <select
         aria-label={label}
         value={locale}
@@ -79,7 +80,7 @@ export function CookieConsent({ text, accept, decline, policyLabel, policyHref }
   return (
     <div className="cookie-banner" role="region" aria-label={policyLabel}>
       <p>
-        🍪 {text}{" "}
+        {text}{" "}
         <Link href={policyHref}>{policyLabel}</Link>
       </p>
       <div className="btn-row">
@@ -109,7 +110,7 @@ export function BackToTop({ label }) {
       title={label}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
-      <span aria-hidden="true">↑</span>
+      <Icon name="arrowUp" size={20} />
     </button>
   );
 }
@@ -150,7 +151,7 @@ export function ShareButtons({ url, title, labels }) {
         </a>
       ))}
       <button type="button" className="share-btn" onClick={copy}>
-        {copied ? `✓ ${labels.copied}` : `🔗 ${labels.copyLink}`}
+        {copied ? <><Icon name="check" size={15} /> {labels.copied}</> : <><Icon name="link" size={15} /> {labels.copyLink}</>}
       </button>
     </div>
   );
@@ -190,7 +191,7 @@ export function ContactForm({ email, labels }) {
         <textarea id="cf-message" value={form.message} onChange={set("message")} required />
       </div>
       <div className="btn-row">
-        <button type="submit" className="btn">✉️ {labels.sendMessage}</button>
+        <button type="submit" className="btn"><Icon name="mail" size={17} /> {labels.sendMessage}</button>
       </div>
     </form>
   );
@@ -242,7 +243,7 @@ export function ToastHost() {
   if (!toast) return null;
   return (
     <div className="toast" role="status" aria-live="polite">
-      ✓ {toast}
+      <Icon name="check" size={16} /> {toast}
     </div>
   );
 }
@@ -251,7 +252,7 @@ export function HeaderSearch({ action, label, placeholder }) {
   return (
     <form className="header-search" action={action} method="get" role="search">
       <label className="sr-only" htmlFor="header-search-input">{label}</label>
-      <span aria-hidden="true">🔍</span>
+      <Icon name="search" size={17} />
       <input
         id="header-search-input"
         name="q"
@@ -276,7 +277,7 @@ export function MobileNav({ children, menuLabel, closeLabel }) {
         title={open ? closeLabel : menuLabel}
         onClick={() => setOpen((value) => !value)}
       >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+        <Icon name={open ? "x" : "menu"} size={21} />
       </button>
       <nav
         id="main-navigation"
@@ -289,5 +290,34 @@ export function MobileNav({ children, menuLabel, closeLabel }) {
         {children}
       </nav>
     </>
+  );
+}
+
+
+export function MobileBottomNav({ locale = "en", labels }) {
+  const pathname = usePathname() || "/";
+  const lp = (path) => localePath(locale, path);
+  const neutral = pathname.replace(/^\/(ur|ar|fr|es)(?=\/|$)/, "") || "/";
+  const items = [
+    { key: "home", icon: "home", label: labels.home, href: lp("/"), active: neutral === "/" },
+    { key: "search", icon: "search", label: labels.search, href: `${lp("/")}#tool-search`, active: false },
+    { key: "categories", icon: "grid", label: labels.categories, href: `${lp("/")}#browse-categories`, active: neutral.startsWith("/category") },
+    { key: "blog", icon: "book", label: labels.blog, href: lp("/blog"), active: neutral.startsWith("/blog") },
+    { key: "favorites", icon: "heart", label: labels.favorites, href: `${lp("/")}#favorite-tools`, active: false },
+  ];
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Mobile">
+      {items.map((item) => (
+        <Link
+          key={item.key}
+          href={item.href}
+          className={`mobile-bottom-link${item.active ? " active" : ""}`}
+          aria-current={item.active ? "page" : undefined}
+        >
+          <Icon name={item.icon} size={21} />
+          <span>{item.label}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }

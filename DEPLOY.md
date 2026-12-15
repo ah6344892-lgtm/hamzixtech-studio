@@ -1,4 +1,12 @@
-# 🚀 HamzixTech Studio — FREE Deploy Guide (Roman Urdu)
+# HamzixTech Studio — FREE Deploy Guide (Roman Urdu)
+
+> **UI v2 update:** website ka design full professional kar diya hai — dono
+> themes (dark/light) premium hain, har language ka apna font hai (Urdu ke
+> liye Noto Nastaliq Urdu), emoji ki jagah professional SVG icons hain, aur
+> mobile par neeche navigation bar bhi hai. Live website update karne ke
+> liye bas GitHub repository mein purani files is nayi version ki files se
+> replace kar dein — Vercel khud-ba-khud dobara deploy kar dega. Tools,
+> pages aur links sab waisay hi hain, kuch tootega nahi.
 
 Boss, ye website **bilkul free** mein live hogi — **zero investment**.
 Na domain khareedna hai, na hosting, na koi API key. Total time: **10–15 minute**.

@@ -1,4 +1,13 @@
-# 🧰 HamzixTech Studio — 223 Free Online Tools
+# HamzixTech Studio — 223 Free Online Tools
+
+> **UI v2 (2026-12-16):** full professional UI/UX redesign — premium light
+> and dark themes, per-language fonts (Inter + Plus Jakarta Sans for
+> English/French/Spanish, Noto Nastaliq Urdu for Urdu, IBM Plex Sans Arabic
+> for Arabic, JetBrains Mono for code), consistent SVG icons with category
+> colour tiles (no emoji icons), redesigned header/hero/cards/footer and a
+> mobile bottom navigation bar. Tools, blog guides, languages, SEO and all
+> URLs are unchanged. To update the live site, replace the files in the
+> GitHub repository with this version — Vercel redeploys automatically.
 
 An all-in-one, multilingual tools website built with **Next.js (JavaScript)**.
 Every one of the **223 tools** has its own SEO page (`/tools/<slug>`) and its own

@@ -9,6 +9,7 @@ import { FavoriteButton, ToolVisitTracker } from "@/components/personal-tools";
 import { guideSlugFor } from "@/lib/guides";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { CategoryIcon, Icon } from "@/components/icons";
 
 // Pre-render every tool in every language → each version gets its
 // own indexable URL with hreflang alternates.
@@ -119,8 +120,8 @@ export default async function ToolPage({ params }) {
 
       <ToolVisitTracker slug={tool.slug} />
       <div className="tool-hero">
-        {cat && <span className="badge">{category.icon} {cat.name}</span>}
-        <h1>{tool.icon} {local.name}</h1>
+        {cat && <span className="badge" data-cat={category.slug}><CategoryIcon slug={category.slug} size={14} /> {cat.name}</span>}
+        <h1><span className="title-icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={28} /></span> {local.name}</h1>
         <p className="intro">{intro}</p>
         <div className="tool-hero-actions">
           <FavoriteButton
@@ -147,12 +148,12 @@ export default async function ToolPage({ params }) {
 
         <aside>
           <div className="side-card">
-            <h3>🔥 {t.relatedTools}</h3>
+            <h3><Icon name="flame" size={17} /> {t.relatedTools}</h3>
             <ul>
               {related.slice(0, 5).map((r) => (
                 <li key={r.slug}>
                   <Link href={lp(`/tools/${r.slug}`)}>
-                    <span aria-hidden="true">{r.icon}</span> {localizedTool(r, locale).name}
+                    <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span> {localizedTool(r, locale).name}
                   </Link>
                 </li>
               ))}
@@ -160,15 +161,15 @@ export default async function ToolPage({ params }) {
           </div>
           {cat && (
             <div className="side-card">
-              <h3>{category.icon} {cat.name}</h3>
+              <h3><span className="side-tool-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={15} /></span> {cat.name}</h3>
               <p className="hint" style={{ marginTop: 0 }}>{cat.tagline}</p>
               <Link href={lp(`/category/${category.slug}`)}>
-                {fill(t.browseAll, { name: cat.name })} →
+                {fill(t.browseAll, { name: cat.name })} <Icon name="arrowRight" size={15} />
               </Link>
             </div>
           )}
           <div className="side-card">
-            <h3>🔒 {t.privateFree}</h3>
+            <h3><Icon name="lock" size={17} /> {t.privateFree}</h3>
             <p className="hint" style={{ margin: 0 }}>
               {fill(t.privateFreeText, { site: site.name })}
             </p>
@@ -179,7 +180,7 @@ export default async function ToolPage({ params }) {
       <div className="guide-link-banner">
         <span>{fill(t.guideCta, { name: local.name })}</span>
         <Link className="btn small" href={lp(`/blog/${guideSlugFor(tool.slug)}`)}>
-          {t.readGuide} →
+          {t.readGuide} <Icon name="arrowRight" size={15} />
         </Link>
       </div>
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTool, popularSlugs } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
+import { Icon } from "@/components/icons";
 
 // Note: not-found does not receive route params, so it renders in
 // English with links to popular tools; localized 404 URLs still
@@ -15,7 +16,7 @@ export default function NotFound() {
   return (
     <div className="container">
       <div className="page-hero" style={{ textAlign: "center" }}>
-        <h1>🧭 404 — Page not found</h1>
+        <h1><span className="title-icon" aria-hidden="true"><Icon name="compass" size={28} /></span> 404 — Page not found</h1>
         <p style={{ margin: "0 auto" }}>
           The page you are looking for does not exist or may have moved.
           صفحہ نہیں ملا۔ الصفحة غير موجودة. Page introuvable. Página no encontrada.
@@ -27,7 +28,7 @@ export default function NotFound() {
         ))}
       </div>
       <p style={{ textAlign: "center", paddingBottom: 40 }}>
-        <Link className="btn" href="/">← Back to all tools</Link>
+        <Link className="btn" href="/"><Icon name="home" size={17} /> Back to all tools</Link>
       </p>
     </div>
   );
