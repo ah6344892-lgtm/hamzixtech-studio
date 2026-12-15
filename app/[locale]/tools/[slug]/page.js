@@ -1,0 +1,226 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import site from "@/lib/site";
+import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
+import ToolCard from "@/components/ToolCard";
+import ToolWidget from "@/components/ToolWidget";
+import { ShareButtons } from "@/components/ui-client";
+import { FavoriteButton, ToolVisitTracker } from "@/components/personal-tools";
+import { guideSlugFor } from "@/lib/guides";
+import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+
+// Pre-render every tool in every language → each version gets its
+// own indexable URL with hreflang alternates.
+export function generateStaticParams() {
+  return locales.flatMap((locale) => tools.map((tool) => ({ locale, slug: tool.slug })));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }) {
+  const { locale, slug } = await params;
+  const tool = getTool(slug);
+  if (!tool) return {};
+  const local = localizedTool(tool, locale);
+  return pageMetadata({
+    locale,
+    path: `/tools/${tool.slug}`,
+    title: local.name,
+    description: local.desc,
+    keywords: tool.keywords,
+  });
+}
+
+export default async function ToolPage({ params }) {
+  const { locale, slug } = await params;
+  const tool = getTool(slug);
+  if (!tool) notFound();
+
+  const t = getUi(locale);
+  const lp = (path) => localePath(locale, path);
+  const local = localizedTool(tool, locale);
+  const category = getCategory(tool.category);
+  const cat = category ? localizedCategory(category, locale) : null;
+  const related = relatedTools(tool, 6);
+  const url = absoluteUrl(locale, `/tools/${tool.slug}`);
+  const isEn = locale === "en";
+
+  const intro = isEn
+    ? tool.intro
+    : fill(t.toolIntro, { name: local.name, desc: local.desc, site: site.name });
+  const howTo = isEn ? tool.howTo : t.genericHowTo.map((s) => fill(s, { name: local.name }));
+  const features = isEn ? tool.features : t.genericFeatures;
+  const faqs = isEn
+    ? tool.faqs
+    : t.genericFaqs.map((f) => ({
+        q: fill(f.q, { name: local.name }),
+        a: fill(f.a, { name: local.name }),
+      }));
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: local.name,
+      url,
+      description: local.desc,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any (web browser)",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: locale,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@type": "Organization", name: site.name, url: site.url },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      inLanguage: locale,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: t.home, item: absoluteUrl(locale, "/") },
+        ...(cat
+          ? [{ "@type": "ListItem", position: 2, name: cat.name, item: absoluteUrl(locale, `/category/${category.slug}`) }]
+          : []),
+        { "@type": "ListItem", position: cat ? 3 : 2, name: local.name, item: url },
+      ],
+    },
+  ];
+
+  return (
+    <div className="container">
+      {jsonLd.map((data, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+        />
+      ))}
+
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <Link href={lp("/")}>{t.home}</Link>
+        <span className="sep" aria-hidden="true">›</span>
+        {cat && (
+          <>
+            <Link href={lp(`/category/${category.slug}`)}>{cat.name}</Link>
+            <span className="sep" aria-hidden="true">›</span>
+          </>
+        )}
+        <span aria-current="page">{local.name}</span>
+      </nav>
+
+      <ToolVisitTracker slug={tool.slug} />
+      <div className="tool-hero">
+        {cat && <span className="badge">{category.icon} {cat.name}</span>}
+        <h1>{tool.icon} {local.name}</h1>
+        <p className="intro">{intro}</p>
+        <div className="tool-hero-actions">
+          <FavoriteButton
+            slug={tool.slug}
+            labels={{
+              add: t.addFavorite,
+              remove: t.removeFavorite,
+              saved: t.favoriteSaved,
+              removed: t.favoriteRemoved,
+            }}
+          />
+        <ShareButtons
+          url={url}
+          title={`${local.name} | ${site.name}`}
+          labels={{ share: t.share, copyLink: t.copyLink, copied: t.copied }}
+        />
+        </div>
+      </div>
+
+      <div className="tool-layout">
+        <div className="widget-card">
+          <ToolWidget slug={tool.widget} locale={locale} />
+        </div>
+
+        <aside>
+          <div className="side-card">
+            <h3>🔥 {t.relatedTools}</h3>
+            <ul>
+              {related.slice(0, 5).map((r) => (
+                <li key={r.slug}>
+                  <Link href={lp(`/tools/${r.slug}`)}>
+                    <span aria-hidden="true">{r.icon}</span> {localizedTool(r, locale).name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {cat && (
+            <div className="side-card">
+              <h3>{category.icon} {cat.name}</h3>
+              <p className="hint" style={{ marginTop: 0 }}>{cat.tagline}</p>
+              <Link href={lp(`/category/${category.slug}`)}>
+                {fill(t.browseAll, { name: cat.name })} →
+              </Link>
+            </div>
+          )}
+          <div className="side-card">
+            <h3>🔒 {t.privateFree}</h3>
+            <p className="hint" style={{ margin: 0 }}>
+              {fill(t.privateFreeText, { site: site.name })}
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <div className="guide-link-banner">
+        <span>{fill(t.guideCta, { name: local.name })}</span>
+        <Link className="btn small" href={lp(`/blog/${guideSlugFor(tool.slug)}`)}>
+          {t.readGuide} →
+        </Link>
+      </div>
+
+      <section className="content-block" aria-labelledby="how-to">
+        <h2 id="how-to">{fill(t.howToUse, { name: local.name })}</h2>
+        <ol className="steps">
+          {howTo.map((step) => (
+            <li key={step}><span>{step}</span></li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="content-block" aria-labelledby="features">
+        <h2 id="features">{fill(t.featuresOf, { name: local.name })}</h2>
+        <ul className="feature-list">
+          {features.map((feature) => (
+            <li key={feature}>{feature}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="content-block" aria-labelledby="tool-faq">
+        <h2 id="tool-faq">{fill(t.toolFaq, { name: local.name })}</h2>
+        <div className="faq">
+          {faqs.map((f) => (
+            <details key={f.q}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="content-block" aria-labelledby="more-tools">
+        <h2 id="more-tools">{t.youMayLike}</h2>
+        <div className="grid">
+          {related.map((r) => (
+            <ToolCard key={r.slug} tool={r} locale={locale} showCategory />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

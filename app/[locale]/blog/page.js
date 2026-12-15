@@ -1,0 +1,104 @@
+import Link from "next/link";
+import site from "@/lib/site";
+import { categories, tools } from "@/lib/tools";
+import HomeSearch from "@/components/HomeSearch";
+import { formatGuideDate, GUIDE_UPDATED, guideReadingMinutes, guideSlugFor } from "@/lib/guides";
+import { fill, getUi, localePath, localizedCategory, localizedTool } from "@/lib/i18n";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = getUi(locale);
+  return pageMetadata({
+    locale,
+    path: "/blog",
+    title: t.blogTitle,
+    description: fill(t.blogIntro, { site: site.name }),
+    keywords: ["tool guides", "how to use online tools", "tutorials", "blog"],
+  });
+}
+
+export default async function BlogPage({ params }) {
+  const { locale } = await params;
+  const t = getUi(locale);
+  const lp = (path) => localePath(locale, path);
+
+  const guides = tools.map((tool) => {
+    const local = localizedTool(tool, locale);
+    return {
+      slug: tool.slug,
+      name: fill(t.guideTitle, { name: local.name }),
+      enName: tool.name,
+      shortDesc: local.desc,
+      icon: tool.icon,
+      category: tool.category,
+      meta: `${localizedCategory(categories.find((c) => c.slug === tool.category), locale)?.name || ""} · ${t.updated} ${formatGuideDate(GUIDE_UPDATED, locale)} · ${fill(t.minRead, { min: guideReadingMinutes(tool) })}`,
+      keywords: tool.keywords,
+      href: lp(`/blog/${guideSlugFor(tool.slug)}`),
+    };
+  });
+  const searchCategories = categories.map((c) => ({
+    slug: c.slug,
+    icon: c.icon,
+    name: localizedCategory(c, locale).name,
+  }));
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      name: t.blogTitle,
+      description: fill(t.blogIntro, { site: site.name }),
+      url: absoluteUrl(locale, "/blog"),
+      inLanguage: locale,
+      publisher: { "@type": "Organization", name: site.name, url: site.url },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: t.home, item: absoluteUrl(locale, "/") },
+        { "@type": "ListItem", position: 2, name: t.blog, item: absoluteUrl(locale, "/blog") },
+      ],
+    },
+  ];
+
+  return (
+    <div className="container">
+      {jsonLd.map((data, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+        />
+      ))}
+
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <Link href={lp("/")}>{t.home}</Link>
+        <span className="sep" aria-hidden="true">›</span>
+        <span aria-current="page">{t.blog}</span>
+      </nav>
+
+      <div className="page-hero">
+        <h1>📚 {t.blogTitle}</h1>
+        <p>{fill(t.blogIntro, { site: site.name })}</p>
+      </div>
+
+      <HomeSearch
+        mode="guides"
+        tools={guides}
+        categories={searchCategories}
+        labels={{
+          placeholder: t.searchGuides,
+          searchLabel: t.searchGuides,
+          categories: t.categories,
+          all: t.allCategories,
+          showing: t.showing,
+          showingNote: "",
+          noResults: t.noGuides,
+          cta: t.readGuide,
+        }}
+      />
+    </div>
+  );
+}

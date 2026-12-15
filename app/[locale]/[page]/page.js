@@ -1,0 +1,277 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import site from "@/lib/site";
+import { categories, tools } from "@/lib/tools";
+import { ContactForm } from "@/components/ui-client";
+import { faqItems, getPageContent, staticSlugs } from "@/lib/pages-content";
+import { guideSlugFor, GUIDE_UPDATED, formatGuideDate } from "@/lib/guides";
+import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+
+// Static professional pages: about, contact, privacy, terms,
+// disclaimer, cookie-policy, dmca, faq, sitemap-page — in every
+// language, each with its own SEO metadata and hreflang set.
+export function generateStaticParams() {
+  return locales.flatMap((locale) => staticSlugs.map((page) => ({ locale, page })));
+}
+
+export const dynamicParams = false;
+
+const pageDescription = (slug, locale, t) => {
+  if (slug === "contact") return `${t.pages.contact} — ${site.name}. ${t.responseTime}`;
+  if (slug === "faq") return `${t.pages.faq} — ${site.name}. ${t.blogIntro ? fill(t.blogIntro, { site: site.name }) : ""}`;
+  if (slug === "sitemap-page") return `${t.pages["sitemap-page"]} — ${site.name}: ${tools.length}+ ${t.allTools}, ${t.guides}, ${t.categories}.`;
+  return getPageContent(slug, locale)?.desc || site.description;
+};
+
+export async function generateMetadata({ params }) {
+  const { locale, page } = await params;
+  if (!staticSlugs.includes(page)) return {};
+  const t = getUi(locale);
+  return pageMetadata({
+    locale,
+    path: `/${page}`,
+    title: t.pages[page],
+    description: pageDescription(page, locale, t),
+  });
+}
+
+function Breadcrumb({ locale, t, label }) {
+  return (
+    <nav className="breadcrumb" aria-label="Breadcrumb">
+      <Link href={localePath(locale, "/")}>{t.home}</Link>
+      <span className="sep" aria-hidden="true">›</span>
+      <span aria-current="page">{label}</span>
+    </nav>
+  );
+}
+
+function JsonLd({ locale, t, slug, label, faqs }) {
+  const items = [
+    {
+      "@context": "https://schema.org",
+      "@type": slug === "faq" ? "FAQPage" : "WebPage",
+      name: label,
+      url: absoluteUrl(locale, `/${slug}`),
+      inLanguage: locale,
+      ...(faqs
+        ? {
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: t.home, item: absoluteUrl(locale, "/") },
+        { "@type": "ListItem", position: 2, name: label, item: absoluteUrl(locale, `/${slug}`) },
+      ],
+    },
+  ];
+  return items.map((data, i) => (
+    <script
+      key={i}
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  ));
+}
+
+export default async function StaticPage({ params }) {
+  const { locale, page } = await params;
+  if (!staticSlugs.includes(page)) notFound();
+  const t = getUi(locale);
+  const lp = (path) => localePath(locale, path);
+  const label = t.pages[page];
+  const isEn = locale === "en";
+
+  // ── Contact ──────────────────────────────────────────────
+  if (page === "contact") {
+    return (
+      <div className="container">
+        <JsonLd locale={locale} t={t} slug={page} label={label} />
+        <Breadcrumb locale={locale} t={t} label={label} />
+        <div className="page-hero">
+          <h1>✉️ {label}</h1>
+          <p>{t.responseTime}</p>
+        </div>
+        <div className="tool-layout">
+          <div className="widget-card">
+            <ContactForm
+              email={site.email}
+              labels={{
+                yourName: t.yourName,
+                yourEmail: t.yourEmail,
+                subject: t.subject,
+                message: t.message,
+                sendMessage: t.sendMessage,
+              }}
+            />
+          </div>
+          <aside>
+            <div className="side-card">
+              <h3>📧 {t.contactInfo}</h3>
+              <p>
+                <a href={`mailto:${site.email}`}>{site.email}</a>
+              </p>
+              <p className="hint">{t.responseTime}</p>
+              <a className="btn small" href={`mailto:${site.email}?subject=${encodeURIComponent(site.name + " feedback")}`}>
+                {t.sendEmail}
+              </a>
+            </div>
+            <div className="side-card">
+              <h3>🧰 {t.allTools} ({tools.length})</h3>
+              <p className="hint" style={{ marginTop: 0 }}>{t.footerText}</p>
+              <Link href={lp("/")}>{t.allTools} →</Link>
+            </div>
+          </aside>
+        </div>
+        <div className="prose">
+          <h2>{t.pages.faq}</h2>
+          <p>
+            <Link href={lp("/faq")}>{t.faqTitle}</Link> ·{" "}
+            <Link href={lp("/blog")}>{t.blogTitle}</Link> ·{" "}
+            <Link href={lp("/about")}>{t.pages.about}</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── FAQ ──────────────────────────────────────────────────
+  if (page === "faq") {
+    const faqs = isEn ? faqItems.en : t.homeFaqs;
+    return (
+      <div className="container">
+        <JsonLd locale={locale} t={t} slug={page} label={label} faqs={faqs} />
+        <Breadcrumb locale={locale} t={t} label={label} />
+        <div className="page-hero">
+          <h1>❓ {t.faqTitle}</h1>
+          <p>{fill(t.blogIntro, { site: site.name })}</p>
+        </div>
+        <div className="prose">
+          <div className="faq">
+            {faqs.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <p>
+            <Link href={lp("/contact")}>{t.pages.contact}</Link> ·{" "}
+            <Link href={lp("/blog")}>{t.blogTitle}</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── HTML sitemap ─────────────────────────────────────────
+  if (page === "sitemap-page") {
+    return (
+      <div className="container">
+        <JsonLd locale={locale} t={t} slug={page} label={label} />
+        <Breadcrumb locale={locale} t={t} label={label} />
+        <div className="page-hero">
+          <h1>🗺️ {t.sitemapTitle}</h1>
+          <p>
+            {tools.length}+ {t.allTools} · {tools.length} {t.guides} · {categories.length} {t.categories}
+          </p>
+        </div>
+        <div className="sitemap-columns">
+          <section>
+            <h2>{t.staticPages}</h2>
+            <ul>
+              <li><Link href={lp("/")}>{t.home}</Link></li>
+              <li><Link href={lp("/blog")}>{t.blogTitle}</Link></li>
+              {staticSlugs.map((slug) => (
+                <li key={slug}>
+                  <Link href={lp(`/${slug}`)}>{t.pages[slug]}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h2>{t.categoryPages}</h2>
+            <ul>
+              {categories.map((c) => (
+                <li key={c.slug}>
+                  <Link href={lp(`/category/${c.slug}`)}>
+                    {c.icon} {localizedCategory(c, locale).name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {categories.map((c) => (
+            <section key={c.slug}>
+              <h2>{c.icon} {localizedCategory(c, locale).name}</h2>
+              <ul>
+                {tools
+                  .filter((tool) => tool.category === c.slug)
+                  .map((tool) => (
+                    <li key={tool.slug}>
+                      <Link href={lp(`/tools/${tool.slug}`)}>{localizedTool(tool, locale).name}</Link>
+                      {" · "}
+                      <Link href={lp(`/blog/${guideSlugFor(tool.slug)}`)}>{t.guides}</Link>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Content pages (about/privacy/terms/disclaimer/cookie/dmca) ──
+  const content = getPageContent(page, locale);
+  if (!content) notFound();
+  const legal = ["privacy", "terms", "disclaimer", "cookie-policy", "dmca"].includes(page);
+
+  return (
+    <div className="container">
+      <JsonLd locale={locale} t={t} slug={page} label={label} />
+      <Breadcrumb locale={locale} t={t} label={label} />
+      <div className="page-hero">
+        <h1>{label}</h1>
+        <p>{content.intro}</p>
+        {legal && (
+          <p className="updated-note">
+            {fill(t.lastUpdated, { date: formatGuideDate(GUIDE_UPDATED, locale) })}
+          </p>
+        )}
+      </div>
+      <div className="prose">
+        {!isEn && legal && <p className="translation-note">{t.englishPrevails}</p>}
+        {content.sections.map((section) => (
+          <section key={section.h}>
+            <h2>{section.h}</h2>
+            {(section.body || []).map((paragraph) => (
+              <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+            ))}
+            {section.list && (
+              <ul>
+                {section.list.map((item) => (
+                  <li key={item.slice(0, 40)}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+        <p>
+          <Link href={lp("/contact")}>{t.pages.contact}</Link> ·{" "}
+          <Link href={lp("/privacy")}>{t.pages.privacy}</Link> ·{" "}
+          <Link href={lp("/terms")}>{t.pages.terms}</Link> ·{" "}
+          <Link href={lp("/faq")}>{t.pages.faq}</Link>
+        </p>
+      </div>
+    </div>
+  );
+}

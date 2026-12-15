@@ -1,0 +1,141 @@
+import "../globals.css";
+import site from "@/lib/site";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { BackToTop, CookieConsent, ToastHost } from "@/components/ui-client";
+import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
+import { notFound } from "next/navigation";
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: `${site.name} — ${site.tagline}` },
+    description: site.description,
+    authors: [{ name: site.name }],
+    creator: site.name,
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      siteName: site.name,
+      title: `${site.name} — ${site.tagline}`,
+      description: site.description,
+      url: `${site.url}${localePath(locale, "/")}`,
+      locale: ogLocales[locale] || "en_US",
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: site.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${site.name} — ${site.tagline}`,
+      description: site.description,
+      images: ["/og-image.png"],
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: "/icons/apple-touch-icon.png",
+    },
+    manifest: "/manifest.webmanifest",
+  };
+}
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#4f46e5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e1c" },
+  ],
+};
+
+// Runs before first paint: applies saved theme (or the device
+// preference) so there is no flash of the wrong theme.
+const themeScript = `(function(){try{var t=localStorage.getItem("ht-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
+
+export default async function LocaleLayout({ children, params }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = getUi(locale);
+
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID;
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: site.name,
+      url: site.url,
+      description: site.description,
+      inLanguage: locales,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${site.url}/?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: site.name,
+      url: site.url,
+      logo: `${site.url}/icons/icon-512.png`,
+      email: site.email,
+    },
+  ];
+
+  return (
+    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {gaId ? (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
+              }}
+            />
+          </>
+        ) : null}
+        {adsenseId ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseId}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
+      </head>
+      <body>
+        <a className="skip-link" href="#main-content">{t.skipContent}</a>
+        {jsonLd.map((data, i) => (
+          <script
+            key={i}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+          />
+        ))}
+        <Header locale={locale} />
+        <main id="main-content">{children}</main>
+        <Footer locale={locale} />
+        <CookieConsent
+          text={t.cookieText}
+          accept={t.accept}
+          decline={t.decline}
+          policyLabel={t.cookiePolicy}
+          policyHref={localePath(locale, "/cookie-policy")}
+        />
+        <BackToTop label={t.backToTop} />
+        <ToastHost />
+      </body>
+    </html>
+  );
+}
