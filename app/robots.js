@@ -1,5 +1,8 @@
 import site from "@/lib/site";
 
+// Static export (Cloudflare Pages) requires this; harmless on Vercel.
+export const dynamic = "force-static";
+
 // Generates /robots.txt — allow everything except the API route,
 // and point crawlers to the sitemap.
 export default function robots() {
@@ -19,5 +22,7 @@ export default function robots() {
       },
     ],
     sitemap: [`${site.url}/sitemap.xml`, `${site.url}/image-sitemap.xml`],
+    // No `host` directive: Bing's robots.txt tester rejects it
+    // ("Syntax not understood") and it is not part of the standard.
   };
 }

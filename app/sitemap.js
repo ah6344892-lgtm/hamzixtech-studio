@@ -6,6 +6,9 @@ import { staticSlugs } from "@/lib/pages-content";
 import { articles } from "@/lib/articles";
 import { hubFormats } from "@/lib/converters-v8";
 
+// Static export (Cloudflare Pages) requires this; harmless on Vercel.
+export const dynamic = "force-static";
+
 // /sitemap.xml with every page in every language (en/ur/ar/fr/es),
 // each with hreflang alternates — so Google can index every tool,
 // guide, category and static page separately in each language.

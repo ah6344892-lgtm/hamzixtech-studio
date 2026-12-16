@@ -22,10 +22,11 @@
   "name": "hamzixtech-studio",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "node scripts/build.mjs",
     "dev": "next dev",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "build:cloudflare": "node scripts/build.mjs --cloudflare"
   },
-  "version": "8.0.0"
+  "version": "9.0.0"
 }

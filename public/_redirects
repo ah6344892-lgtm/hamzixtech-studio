@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects. English canonical URLs are the clean
+# root URLs; the exported /en tree exists only as the build source
+# (copied to root by scripts/cloudflare-postbuild.mjs).
+/en / 301
+/en/* /:splat 301

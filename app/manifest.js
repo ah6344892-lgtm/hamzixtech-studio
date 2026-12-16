@@ -1,5 +1,8 @@
 import site from "@/lib/site";
 
+// Static export (Cloudflare Pages) requires this; harmless on Vercel.
+export const dynamic = "force-static";
+
 // PWA manifest — lets visitors install the site like an app.
 export default function manifest() {
   return {

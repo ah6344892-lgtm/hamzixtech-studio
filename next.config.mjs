@@ -1,8 +1,22 @@
 /** @type {import('next').NextConfig} */
+// Dual deploy: Vercel (default) and Cloudflare Pages.
+// Cloudflare Pages sets CF_PAGES=1 automatically; there we use a
+// fully static export (unlimited free bandwidth) and security
+// headers come from public/_headers instead of headers() below.
+// scripts/build.mjs runs the Cloudflare postbuild step that copies
+// the English /en tree to the site root (middleware cannot run on
+// a static host, so root URLs are real files there).
+const isCloudflare = process.env.CF_PAGES === "1" || process.env.STATIC_EXPORT === "1";
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  async headers() {
+  ...(isCloudflare ? { output: "export" } : { headers }),
+};
+
+// Vercel-only security headers. On Cloudflare Pages the same headers
+// are served from public/_headers (keep both in sync).
+async function headers() {
     // Security headers (v6 hardening). CSP is ENFORCED with an
     // allowlist covering everything the site legitimately uses:
     // AOS + Tesseract + FFmpeg core from jsDelivr (pinned versions),
@@ -66,7 +80,6 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },
     ];
-  },
-};
+}
 
 export default nextConfig;
