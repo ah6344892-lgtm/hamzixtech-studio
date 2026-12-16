@@ -2813,3 +2813,20 @@ html[lang="ur"] .nav-cat-count, html[lang="ar"] .nav-cat-count { line-height: 1.
 @media (max-width: 1280px) {
   .header-search { max-width: 204px; }
 }
+
+/* ── v8 CloudConvert-level converter UI ─────────────────── */
+.converter-widget { display: flex; flex-direction: column; gap: 14px; }
+.converter-drop { padding: 38px 20px; text-align: center; border-width: 2px; }
+.converter-drop strong { font-size: 1.15rem; display: block; margin: 6px 0 4px; }
+.converter-drop-icon { font-size: 2.6rem; line-height: 1; }
+.converter-file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.converter-file-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface-2, var(--bg-soft)); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.converter-file-name { font-weight: 650; word-break: break-all; flex: 1 1 180px; }
+.converter-options { align-items: end; }
+.converter-results { display: flex; flex-direction: column; gap: 10px; }
+.converter-preview { white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; text-align: start; }
+.converter-redact-wrap { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
+.converter-redact-canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
+.converter-redact-box { position: absolute; background: #000; pointer-events: none; }
+.hub-format-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .converter-drop { padding: 26px 14px; } .converter-drop-icon { font-size: 2rem; } }

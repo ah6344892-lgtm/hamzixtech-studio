@@ -12,6 +12,7 @@ import { toolsByCategory } from "@/lib/tools";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
+import { FORMAT_INFO, allPairs, relatedConversions } from "@/lib/converters-v8";
 
 // Pre-render every tool in every language → each version gets its
 // own indexable URL with hreflang alternates.
@@ -47,6 +48,8 @@ export default async function ToolPage({ params }) {
   const category = getCategory(tool.category);
   const cat = category ? localizedCategory(category, locale) : null;
   const related = relatedTools(tool, 6);
+  const relConversions = relatedConversions(tool.slug, 8).map((p) => getTool(p.slug)).filter(Boolean);
+  const convPair = allPairs.find((p) => p.slug === tool.slug);
   const siblings = toolsByCategory(tool.category);
   const idx = siblings.findIndex((x) => x.slug === tool.slug);
   const prevTool = idx > 0 ? siblings[idx - 1] : siblings[siblings.length - 1];
@@ -258,6 +261,23 @@ export default async function ToolPage({ params }) {
         {prevTool && <Link className="btn secondary small prev-next-link" href={lp(`/tools/${prevTool.slug}`)}><span className="prev-next-arrow prev" aria-hidden="true">←</span> {localizedTool(prevTool, locale).name}</Link>}
         {nextTool && <Link className="btn secondary small prev-next-link" href={lp(`/tools/${nextTool.slug}`)}>{localizedTool(nextTool, locale).name} <span className="prev-next-arrow next" aria-hidden="true">→</span></Link>}
       </nav>
+
+      {relConversions.length > 0 && (
+        <section className="content-block" aria-labelledby="related-conversions">
+          <h2 id="related-conversions">{locale === "ur" ? "متعلقہ تبدیلیاں" : locale === "ar" ? "تحويلات ذات صلة" : locale === "fr" ? "Conversions associées" : locale === "es" ? "Conversiones relacionadas" : locale === "roman-urdu" ? "Mutaliqa conversions" : "Related conversions"}</h2>
+          <div className="grid">
+            {relConversions.map((r) => (
+              <ToolCard key={r.slug} tool={r} locale={locale} showCategory />
+            ))}
+          </div>
+          <p className="hint" style={{ marginTop: 12 }}>
+            {(convPair ? [convPair.from, convPair.to] : []).filter((f) => FORMAT_INFO[f]).map((f) => (
+              <span key={f}><Link href={lp(`/convert/${f}-converter`)}>{FORMAT_INFO[f].label} Converter</Link>{" · "}</span>
+            ))}
+            <Link href={lp("/convert")}>All format converters</Link>
+          </p>
+        </section>
+      )}
 
       <section className="content-block" aria-labelledby="more-tools">
         <h2 id="more-tools">{t.youMayLike}</h2>

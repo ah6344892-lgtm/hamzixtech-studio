@@ -45,6 +45,7 @@ const GROUP_LOADERS = {
   finalB: () => import("./widgets-final-b").then((m) => m.widgetsFinalB),
   finalC: () => import("./widgets-final-c").then((m) => m.widgetsFinalC),
   v7: () => import("./widgets-v7").then((m) => m.widgetsV7),
+  v8: () => import("./widgets-v8").then((m) => m.widgetsV8),
 };
 
 // slug -> widget group file (keep in sync when adding tools)
@@ -267,6 +268,7 @@ const WIDGET_GROUP = {
   "ring-size-converter": "masterF",
   "bandwidth-calculator": "masterF",
   "ppi-calculator": "masterF",
+  "mp3-to-flac-converter": "v8", "flac-to-mp3-converter": "v8", "mp3-to-ogg-converter": "v8", "ogg-to-mp3-converter": "v8", "mp3-to-m4a-converter": "v8", "m4a-to-mp3-converter": "v8", "wav-to-flac-converter": "v8", "flac-to-wav-converter": "v8", "mp3-to-aac-converter": "v8", "aac-to-mp3-converter": "v8", "mp3-to-opus-converter": "v8", "opus-to-mp3-converter": "v8", "mkv-to-mp4-converter": "v8", "mov-to-mp4-converter": "v8", "avi-to-mp4-converter": "v8", "mp4-to-mkv-converter": "v8", "mp4-to-mov-converter": "v8", "mp4-to-avi-converter": "v8", "bmp-to-png-converter": "v8", "bmp-to-jpg-converter": "v8", "png-to-bmp-converter": "v8", "jpg-to-bmp-converter": "v8", "tiff-to-jpg-converter": "v8", "tiff-to-png-converter": "v8", "png-to-ico-converter": "v8", "jpg-to-avif-converter": "v8", "png-to-avif-converter": "v8", "webp-to-jpg-converter": "v8", "webp-to-png-converter": "v8", "epub-to-pdf-converter": "v8", "epub-to-txt-converter": "v8", "txt-to-epub-converter": "v8", "html-to-epub-converter": "v8", "ttf-to-woff-converter": "v8", "ttf-to-woff2-converter": "v8", "otf-to-woff2-converter": "v8", "xlsx-to-csv-converter": "v8", "csv-to-xlsx-converter": "v8", "xlsx-to-json-converter": "v8", "docx-to-txt-converter": "v8", "docx-to-html-converter": "v8", "rtf-to-txt-converter": "v8", "md-to-pdf-converter": "v8", "html-to-pdf-converter": "v8", "pdf-to-epub-converter": "v8", "pdf-to-html-converter": "v8", "zip-maker": "v8", "zip-extract": "v8", "rar-extract": "v8", "7z-extract": "v8", "pdf-redact": "v8", "compress-png": "v8", "compress-jpg": "v8",
 };
 
 function WidgetLoading() {
@@ -2217,7 +2219,7 @@ export default function ToolWidget({ slug, locale = "en" }) {
   return (
     <WidgetLocalizer locale={locale}>
       <ToolErrorBoundary slug={slug} resetKey={slug}>
-        <Widget slug={slug} />
+        <Widget slug={slug} locale={locale} />
       </ToolErrorBoundary>
     </WidgetLocalizer>
   );

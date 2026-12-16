@@ -23,7 +23,7 @@ export default function NotFound() {
         </p>
       </div>
       <form action="/" method="get" role="search" style={{ maxWidth: 560, margin: "0 auto 30px", display: "flex", gap: 10 }}>
-        <input type="search" name="q" placeholder="Search 484 free tools…" aria-label="Search tools" style={{ flex: 1 }} />
+        <input type="search" name="q" placeholder="Search 537 free tools…" aria-label="Search tools" style={{ flex: 1 }} />
         <button type="submit" className="btn">Search</button>
       </form>
       <div className="chips" role="group" aria-label="Categories" style={{ marginBottom: 26 }}>
