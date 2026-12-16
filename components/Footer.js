@@ -2,7 +2,7 @@ import Link from "next/link";
 import site from "@/lib/site";
 import { categories, getTool, popularSlugs } from "@/lib/tools";
 import { getUi, localeNames, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
-import { NewsletterForm } from "./ui-client";
+import { InstallButton, NewsletterForm } from "./ui-client";
 import { CategoryIcon, Icon, LogoMark } from "./icons";
 
 export default function Footer({ locale = "en" }) {
@@ -14,6 +14,7 @@ export default function Footer({ locale = "en" }) {
     ["about", t.pages.about],
     ["contact", t.pages.contact],
     ["blog", t.pages.blog],
+    ["changelog", t.pages.changelog],
     ["faq", t.pages.faq],
     ["privacy", t.pages.privacy],
     ["terms", t.pages.terms],
@@ -36,13 +37,14 @@ export default function Footer({ locale = "en" }) {
           </p>
           <h4>{t.newsletterTitle}</h4>
           <p>{t.newsletterText}</p>
+          <InstallButton label={t.installApp} />
           <NewsletterForm
             email={site.email}
             labels={{ emailPlaceholder: t.emailPlaceholder, subscribe: t.subscribe }}
           />
         </div>
 
-        <nav className="footer-col-cats" aria-label={t.categories}>
+        <nav className="footer-col-cats" data-aos="fade-up" aria-label={t.categories}>
           <h4>{t.categories}</h4>
           <ul>
             {categories.map((c) => (
@@ -55,7 +57,7 @@ export default function Footer({ locale = "en" }) {
           </ul>
         </nav>
 
-        <nav className="footer-col-popular" aria-label={t.popularTools}>
+        <nav className="footer-col-popular" data-aos="fade-up" aria-label={t.popularTools}>
           <h4>{t.popularTools}</h4>
           <ul>
             {popular.map((tool) => (
@@ -66,7 +68,7 @@ export default function Footer({ locale = "en" }) {
           </ul>
         </nav>
 
-        <nav className="footer-col-company" aria-label={t.company}>
+        <nav className="footer-col-company" data-aos="fade-up" aria-label={t.company}>
           <h4>{t.company}</h4>
           <ul>
             {companyLinks.map(([slug, label]) => (
@@ -78,7 +80,7 @@ export default function Footer({ locale = "en" }) {
           </ul>
         </nav>
 
-        <nav className="footer-col-langs" aria-label={t.languages}>
+        <nav className="footer-col-langs" data-aos="fade-up" aria-label={t.languages}>
           <h4>{t.languages}</h4>
           <ul>
             {locales.map((code) => (

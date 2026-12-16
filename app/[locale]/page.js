@@ -34,12 +34,10 @@ export default async function HomePage({ params }) {
     return {
       slug: tool.slug,
       name: local.name,
-      enName: tool.name,
+      ...(local.name !== tool.name ? { enName: tool.name } : {}),
       shortDesc: local.desc,
-      icon: tool.icon,
       category: tool.category,
-      categoryName: localizedCategory(categories.find((c) => c.slug === tool.category), locale)?.name || "",
-      keywords: tool.keywords,
+      keywords: tool.keywords.join(" "),
       href: lp(`/tools/${tool.slug}`),
     };
   });
@@ -74,7 +72,7 @@ export default async function HomePage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      <section className="hero">
+      <section className="hero" data-aos="fade-up">
         <span className="hero-blob hero-blob-a" aria-hidden="true" />
         <span className="hero-blob hero-blob-b" aria-hidden="true" />
         <span className="hero-blob hero-blob-c" aria-hidden="true" />
@@ -138,7 +136,7 @@ export default async function HomePage({ params }) {
         />
 
         <section className="section" aria-labelledby="popular-tools">
-          <div className="section-head">
+          <div className="section-head" data-aos="fade-up">
             <h2 id="popular-tools"><span className="section-icon" aria-hidden="true"><Icon name="flame" size={20} /></span> {t.popularTools}</h2>
           </div>
           <div className="grid">
@@ -149,7 +147,7 @@ export default async function HomePage({ params }) {
         </section>
 
         <section className="section section-panel" aria-labelledby="browse-categories">
-          <div className="section-head">
+          <div className="section-head" data-aos="fade-up">
             <h2 id="browse-categories"><span className="section-icon" aria-hidden="true"><Icon name="grid" size={20} /></span> {t.categories}</h2>
           </div>
           <div className="category-grid">
@@ -173,7 +171,7 @@ export default async function HomePage({ params }) {
           const categoryTools = toolsByCategory(category.slug);
           return (
             <section key={category.slug} data-cat={category.slug} className={`section cv-section${index % 2 === 1 ? " section-panel" : ""}`} aria-labelledby={`cat-${category.slug}`}>
-              <div className="section-head">
+              <div className="section-head" data-aos="fade-up">
                 <h2 id={`cat-${category.slug}`}>
                   <span className="section-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={20} /></span> {cat.name}
                 </h2>
@@ -192,7 +190,7 @@ export default async function HomePage({ params }) {
         })}
 
         <section className="section cv-section section-panel" aria-labelledby="why-us">
-          <div className="section-head">
+          <div className="section-head" data-aos="fade-up">
             <h2 id="why-us">{fill(t.whyUse, { site: site.name })}</h2>
           </div>
           <div className="why-grid">
@@ -207,7 +205,7 @@ export default async function HomePage({ params }) {
         </section>
 
         <section className="section cv-section" aria-labelledby="home-faq">
-          <div className="section-head">
+          <div className="section-head" data-aos="fade-up">
             <h2 id="home-faq">{t.faqTitle}</h2>
           </div>
           <div className="faq">

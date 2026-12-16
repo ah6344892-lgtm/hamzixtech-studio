@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 // (/, /tools/word-counter). Internally those requests are
 // rewritten to the /en route tree. Urdu, Arabic, French and
 // Spanish use visible prefixes: /ur, /ar, /fr, /es.
-const PREFIXED = ["ur", "ar", "fr", "es"];
+const PREFIXED = ["ur", "ar", "fr", "es", "roman-urdu"];
 
 export function middleware(request) {
   const { pathname } = request.nextUrl;

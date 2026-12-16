@@ -1920,3 +1920,161 @@ html[lang="ar"] .tool-card h3, html[lang="ar"] .category-card h3 { padding-block
   .container { max-width: none; }
   a { color: #000; text-decoration: underline; }
 }
+
+/* ── v5 header fix: compact single-row mobile header ─────────
+   Boss feedback: logo took too much space and the header wrapped
+   to two rows on mobile (logo+menu, then language+theme) with a
+   lot of empty space. Now: one row always — compact logo,
+   search icon, theme toggle, hamburger. Language switcher moves
+   inside the mobile menu; the open menu is an overlay panel
+   below the header instead of pushing a second row. */
+.logo-word { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.logo-word strong { font-weight: 800; }
+.logo-studio { font-weight: 600; color: var(--muted); }
+.mobile-lang-row { display: none; }
+@media (max-width: 880px) {
+  .header-inner {
+    flex-wrap: nowrap; gap: 7px; min-height: 60px;
+    padding: 8px 14px; position: relative;
+  }
+  .logo { font-size: 1.02rem; gap: 8px; padding-block: 2px; min-width: 0; }
+  .logo-mark { width: 34px !important; height: 34px !important; border-radius: 10px; }
+  .logo-mark svg { width: 20px; height: 20px; }
+  .header-search-btn { display: grid; order: 2; margin-inline-start: auto; }
+  .header-actions { order: 3; margin-inline-start: 0; gap: 7px; }
+  .header-actions .lang-switcher { display: none; }
+  .mobile-menu-btn { order: 4; display: grid; }
+  .main-nav {
+    display: none; position: absolute; top: calc(100% + 1px);
+    inset-inline: 0; width: auto; margin: 0; padding: 10px 14px 14px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow); max-height: calc(100dvh - 64px); overflow: auto;
+  }
+  .main-nav.open { display: flex; flex-direction: column; align-items: stretch; }
+  .mobile-lang-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px; margin-top: 6px; border-top: 1px solid var(--border);
+    font-weight: 650; color: var(--muted);
+  }
+  .mobile-lang-row .lang-switcher select { max-width: 160px; }
+}
+@media (max-width: 380px) {
+  .header-inner { gap: 5px; padding-inline: 10px; }
+  .logo { font-size: 0.94rem; gap: 7px; }
+  .logo-mark { width: 31px !important; height: 31px !important; }
+  .logo-word { gap: 4px; }
+  .icon-btn { width: 42px; height: 44px; }
+}
+
+/* Header instant search suggestions (index lazy-loads on focus) */
+.header-search { position: relative; }
+.header-search-results {
+  position: absolute; top: calc(100% + 10px); inset-inline-end: 0;
+  width: min(340px, 86vw); z-index: 80; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: var(--shadow); display: grid; gap: 2px;
+}
+.header-search-results a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; min-height: 44px;
+  color: var(--text); font-weight: 600; font-size: 0.94rem;
+}
+.header-search-results a:hover { background: var(--surface-2); color: var(--accent); text-decoration: none; }
+.hsr-cat { color: var(--faint); font-size: 0.78rem; font-weight: 650; white-space: nowrap; }
+
+/* AOS safety fallback: AOS CSS hides [data-aos] until animated.
+   Keep everything visible until JS confirms AOS is running by
+   adding .aos-ready; .aos-fallback/.aos-off force visible forever
+   (CDN failure, JS off handled by <noscript>, reduced motion). */
+html:not(.aos-ready) [data-aos],
+html.aos-fallback [data-aos],
+html.aos-off [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* Command palette (Ctrl+K) */
+.palette-overlay {
+  position: fixed; inset: 0; z-index: 120; display: grid;
+  justify-items: center; align-items: start; padding: 12vh 16px 16px;
+  background: rgba(8, 10, 24, 0.55); backdrop-filter: blur(6px);
+}
+.palette-box {
+  width: min(620px, 100%); background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
+  overflow: hidden; animation: palette-in 0.18s ease-out;
+}
+@keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(0.99); } to { opacity: 1; transform: none; } }
+.palette-input-row {
+  display: flex; align-items: center; gap: 11px; padding: 14px 16px;
+  border-bottom: 1px solid var(--border); color: var(--faint);
+}
+.palette-input-row input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  color: var(--text); font-size: 1.05rem; min-height: 32px;
+}
+.palette-input-row kbd {
+  font-family: var(--font-code); font-size: 0.72rem; padding: 3px 7px;
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted);
+}
+.palette-heading { margin: 10px 16px 2px; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+html[lang="ur"] .palette-heading, html[lang="ar"] .palette-heading { letter-spacing: 0; text-transform: none; font-size: 0.9rem; }
+.palette-results { max-height: min(46vh, 420px); overflow: auto; padding: 6px; display: grid; gap: 2px; }
+.palette-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; text-align: start; padding: 11px 12px; min-height: 48px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--text);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.palette-item.active { background: var(--accent-soft); color: var(--accent); }
+.palette-empty { margin: 0; padding: 18px 14px; color: var(--muted); }
+.palette-hint { margin: 0; padding: 10px 16px; border-top: 1px solid var(--border); color: var(--faint); font-size: 0.82rem; }
+.report-problem { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .palette-box { animation: none; } }
+
+/* Accessibility toolbar + high contrast */
+.a11y-toolbar { position: fixed; inset-inline-end: 16px; bottom: 92px; z-index: 90; }
+.a11y-btn { box-shadow: var(--shadow); font-weight: 800; }
+.a11y-icon { font-size: 0.92rem; letter-spacing: -0.02em; }
+.a11y-panel {
+  position: absolute; bottom: calc(100% + 10px); inset-inline-end: 0; width: 250px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: var(--shadow); padding: 14px; display: grid; gap: 12px;
+}
+.a11y-title { margin: 0; font-weight: 800; }
+.a11y-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.a11y-font-btns { display: flex; align-items: center; gap: 7px; }
+.a11y-scale { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.a11y-check input { width: 22px; height: 22px; accent-color: var(--accent-solid); }
+html[data-contrast="high"] {
+  --text: #000000; --muted: #1f2937; --faint: #374151;
+  --border: #6b7280; --border-strong: #111827; --accent: #3730a3;
+}
+html[data-theme="dark"][data-contrast="high"] {
+  --text: #ffffff; --muted: #e5e7eb; --faint: #d1d5db;
+  --border: #9ca3af; --border-strong: #f9fafb; --accent: #c4b5fd;
+  --bg: #000000; --surface: #0a0a0a; --surface-2: #171717;
+}
+@media (max-width: 880px) { .a11y-toolbar { bottom: 150px; } }
+
+/* Embed pages + embed code box */
+.embed-page { max-width: 860px; margin: 0 auto; padding: 22px 16px 30px; }
+.embed-head h1 { font-size: 1.5rem; margin: 0 0 6px; }
+.embed-head p { margin: 0 0 16px; color: var(--muted); }
+.embed-credit { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 16px; }
+.embed-box {
+  margin: 22px 0; padding: 18px; border: 1px solid var(--border);
+  border-radius: 16px; background: var(--surface);
+}
+.embed-box h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.embed-row { display: flex; gap: 10px; align-items: stretch; }
+.embed-code {
+  flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 11px 13px;
+  border-radius: 10px; background: var(--surface-2); font-family: var(--font-code); font-size: 0.82rem;
+}
+.install-btn { margin: 4px 0 14px; }

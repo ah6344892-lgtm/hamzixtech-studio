@@ -1,5 +1,17 @@
 # HamzixTech Studio — FREE Deploy Guide (Roman Urdu)
 
+> **v5 Master Upgrade (v5.0.0):** 187 bilkul naye tools add hue hain
+> (kul 410, koi duplicate nahi) — developer, image, PDF, audio/video,
+> security, writing, business/maths aur web tools. Saath mein AOS
+> scroll animations, Ctrl+K command palette (foran tool search),
+> har tool ki apni share image, blog RSS feed, har tool page par
+> "Report a problem" button, security headers, changelog page aur
+> mobile header theek kar diya hai (ab ek hi row mein saaf dikhega).
+> Roman Urdu chhati language bhi hai (/roman-urdu), PWA install/offline,
+> accessibility toolbar aur embed widgets bhi shamil hain.
+> Sab kuch ab bhi 100% free hai. Live update ke liye GitHub par files
+> replace kar dein, Vercel khud redeploy kar dega.
+>
 > **UI v3 update (v3.2.0):** website ab aur zyada smooth aur tez hai —
 > animations (scroll par cards ka ana, numbers ka count hona), design ki
 > mazeed safai, aur speed ki bari behtari: pehle har tool page saare 223
@@ -24,8 +36,8 @@ Na domain khareedna hai, na hosting, na koi API key. Total time: **10–15 minut
 
 ## ✨ Is version mein kya hai?
 
-- **223 tools + 223 complete blog guides**, **12 categories**
-- **5 languages:** English, Urdu (RTL), Arabic (RTL), French, Spanish
+- **410 tools + 410 complete blog guides**, **12 categories**
+- **6 languages:** English, Urdu (RTL), Arabic (RTL), French, Spanish
 - **Dark + light mode**, mobile-friendly professional UI/UX
 - Media tools: **MP4 to MP3, WebM to MP4, MP4 to GIF, video trimmer/compressor**
 - PDF tools: merge, split, rotate, sign, watermark, PDF to text waghera
@@ -95,7 +107,7 @@ Na domain khareedna hai, na hosting, na koi API key. Total time: **10–15 minut
    par Google account se login karen.
 2. **Add property → URL prefix** mein website address dalen aur verify karen.
 3. Left menu **Sitemaps** → `sitemap.xml` likh kar **Submit** karen.
-4. Google ab saare tool + guide pages (5 languages mein) index karna shuru
+4. Google ab saare tool + guide pages (6 languages mein) index karna shuru
    karega. Index/rank hone mein kuch haftay se kuch mahinay lag sakte hain —
    ye normal hai, koi ranking ki guarantee nahi de sakta.
 

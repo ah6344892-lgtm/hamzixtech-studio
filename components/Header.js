@@ -2,7 +2,7 @@ import Link from "next/link";
 import site from "@/lib/site";
 import { categories, tools } from "@/lib/tools";
 import { getUi, localePath, localizedCategory } from "@/lib/i18n";
-import { HeaderSearch, LanguageSwitcher, MobileNav, ThemeToggle } from "./ui-client";
+import { HeaderSearch, LanguageSwitcher, MobileNav, PaletteButton, ThemeToggle } from "./ui-client";
 import { CategoryIcon, Icon, LogoMark } from "./icons";
 
 export default function Header({ locale = "en" }) {
@@ -13,7 +13,7 @@ export default function Header({ locale = "en" }) {
       <div className="header-inner">
         <Link href={lp("/")} className="logo" aria-label={`${site.name} — ${t.home}`}>
           <LogoMark />
-          <span>{site.name}</span>
+          <span className="logo-word"><strong>HamzixTech</strong><span className="logo-studio">Studio</span></span>
         </Link>
         <MobileNav menuLabel={t.menu} closeLabel={t.closeMenu} navLabel={t.mainNav}>
           <div className="nav-dropdown">
@@ -31,11 +31,13 @@ export default function Header({ locale = "en" }) {
           <Link href={lp("/blog")}>{t.blog}</Link>
           <Link href={lp("/about")}>{t.about}</Link>
           <Link href={lp("/contact")}>{t.contact}</Link>
+          <div className="mobile-lang-row">
+            <span>{t.language}</span>
+            <LanguageSwitcher locale={locale} label={t.language} />
+          </div>
         </MobileNav>
-        <HeaderSearch action={lp("/")} label={t.searchLabel} placeholder={t.searchLabel} />
-        <Link href={`${lp("/")}#tool-search`} className="icon-btn header-search-btn" aria-label={t.searchLabel} title={t.searchLabel}>
-          <Icon name="search" size={19} />
-        </Link>
+        <HeaderSearch action={lp("/")} label={t.searchLabel} placeholder={t.searchLabel} locale={locale} />
+<PaletteButton label={t.searchLabel} />
         <div className="header-actions">
           <LanguageSwitcher locale={locale} label={t.language} />
           <ThemeToggle darkLabel={t.darkMode} lightLabel={t.lightMode} />

@@ -1,50 +1,63 @@
 "use client";
 
-// Cycle 1 motion system — tiny, dependency-free progressive
-// enhancement. Everything here is transform/opacity only, runs
-// once per element, and fully respects prefers-reduced-motion.
-// Reveal classes are added by JS only, so with JS disabled (or if
-// this bundle fails) all content stays visible.
+// Motion system: AOS (Animate On Scroll) via CDN + header shadow
+// + page-enter. Safety first: AOS CSS hides [data-aos] elements,
+// so globals.css forces them visible until JS adds .aos-ready to
+// <html> right before AOS.init(). If the CDN fails, JS is off, or
+// the visitor prefers reduced motion, .aos-ready is never added
+// and every section stays fully visible — never a blank page.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-const REVEAL_SELECTOR = [
-  ".tool-card",
-  ".category-card",
-  ".why-card",
-  ".section-head",
-  ".faq details",
-  ".steps li",
-  ".feature-list li",
-  ".side-card",
-  ".cta-box",
-  ".guide-link-banner",
-  ".content-block > h2",
-  ".guide-body > h2",
-  ".prose > h2",
-].join(",");
+const AOS_JS = "https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js";
 
-// Cards inside the live search grid are excluded: they re-render on
-// every keystroke, so they use a lightweight CSS mount animation
-// (.search-grid in globals.css) instead of scroll-reveal.
-function isRevealable(el) {
-  return !el.closest(".search-grid") && !el.closest(".hero");
+// Elements that receive data-aos (assigned by JS so search-grid
+// cards, which re-render per keystroke, can be excluded).
+const AOS_GROUPS = [
+  { selector: ".section-head", animation: "fade-up" },
+  { selector: ".tool-card, .category-card, .why-card, .blog-card", animation: "fade-up", stagger: true },
+  { selector: ".hero-stats", animation: "zoom-in" },
+  { selector: ".footer-grid > *", animation: "fade-up", stagger: true },
+  { selector: ".faq details, .steps li, .feature-list li, .side-card, .cta-box, .guide-link-banner", animation: "fade-up" },
+  { selector: ".content-block > h2, .guide-body > h2, .prose > h2", animation: "fade-up" },
+];
+
+function assignAosAttributes() {
+  for (const group of AOS_GROUPS) {
+    document.querySelectorAll(group.selector).forEach((el, i) => {
+      if (el.hasAttribute("data-aos")) return;
+      if (el.closest(".search-grid") || el.closest(".hero")) return;
+      el.setAttribute("data-aos", group.animation);
+      if (group.stagger) {
+        const siblings = el.parentElement
+          ? Array.from(el.parentElement.children).filter((n) => n.matches(group.selector))
+          : [];
+        const index = Math.max(0, siblings.indexOf(el));
+        el.setAttribute("data-aos-delay", String(Math.min(index, 7) * 60));
+      }
+    });
+  }
 }
 
-function staggerDelay(el) {
-  const parent = el.parentElement;
-  if (!parent) return 0;
-  const siblings = Array.from(parent.children).filter((node) =>
-    node.matches(REVEAL_SELECTOR)
-  );
-  const index = siblings.indexOf(el);
-  if (index <= 0) return 0;
-  return Math.min(index, 7) * 55;
+let aosPromise = null;
+function loadAos() {
+  if (window.AOS) return Promise.resolve(window.AOS);
+  if (aosPromise) return aosPromise;
+  aosPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = AOS_JS;
+    script.async = true;
+    script.onload = () => (window.AOS ? resolve(window.AOS) : reject(new Error("AOS missing")));
+    script.onerror = () => reject(new Error("AOS CDN failed"));
+    document.head.appendChild(script);
+  });
+  return aosPromise;
 }
 
 export function MotionEnhancer() {
   const pathname = usePathname();
+  const aosReady = useRef(false);
 
   // Page content fade/slide on first mount + every client navigation.
   useEffect(() => {
@@ -54,14 +67,13 @@ export function MotionEnhancer() {
       return undefined;
     }
     main.classList.remove("page-enter");
-    // Restart the animation on route change.
     void main.offsetWidth;
     main.classList.add("page-enter");
     const timer = setTimeout(() => main.classList.remove("page-enter"), 700);
     return () => clearTimeout(timer);
   }, [pathname]);
 
-  // Scroll-reveal + header shadow.
+  // Header shadow on scroll.
   useEffect(() => {
     const header = document.querySelector(".site-header");
     let ticking = false;
@@ -75,83 +87,56 @@ export function MotionEnhancer() {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches || !("IntersectionObserver" in window)) {
-      return () => window.removeEventListener("scroll", onScroll);
+  // AOS init + refresh on route change, with hard fallback.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("aos-off");
+      return undefined;
     }
+    let cancelled = false;
+    // Fallback: if AOS is not running shortly, force everything
+    // visible (globals.css .aos-fallback override).
+    const fallbackTimer = setTimeout(() => {
+      if (!aosReady.current) root.classList.add("aos-fallback");
+    }, 3000);
 
-    const timers = new Set();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const el = entry.target;
-          io.unobserve(el);
-          el.classList.add("is-visible");
-          const delay = Number(el.dataset.revealDelay || 0);
-          // Remove the reveal classes once finished so hover
-          // transforms and sticky positioning behave normally.
-          const timer = setTimeout(() => {
-            el.classList.remove("reveal-pre", "is-visible");
-            delete el.dataset.revealDelay;
-            timers.delete(timer);
-          }, delay + 800);
-          timers.add(timer);
+    assignAosAttributes();
+    loadAos()
+      .then((AOS) => {
+        if (cancelled) return;
+        root.classList.remove("aos-fallback");
+        root.classList.add("aos-ready");
+        if (!aosReady.current) {
+          AOS.init({
+            duration: 700,
+            easing: "ease-out-cubic",
+            once: true,
+            offset: 80,
+            mirror: false,
+            disable: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          });
+          aosReady.current = true;
+        } else {
+          // New page elements after client navigation.
+          AOS.refreshHard();
         }
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" }
-    );
-
-    const prepare = (root) => {
-      const found = [];
-      if (root.nodeType === 1) {
-        if (root.matches(REVEAL_SELECTOR)) found.push(root);
-        found.push(...root.querySelectorAll(REVEAL_SELECTOR));
-      }
-      for (const el of found) {
-        if (el.dataset.motionSeen || !isRevealable(el)) continue;
-        el.dataset.motionSeen = "1";
-        const delay = staggerDelay(el);
-        el.dataset.revealDelay = String(delay);
-        el.style.setProperty("--reveal-delay", `${delay}ms`);
-        el.classList.add("reveal-pre");
-        io.observe(el);
-      }
-    };
-
-    prepare(document.body);
-
-    // Pick up cards/sections added later (favorites, recent tools,
-    // client-side navigation) without scanning on every keystroke:
-    // only added element nodes are inspected.
-    const mo = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node.nodeType === 1) prepare(node);
-        }
-      }
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-
-    const onReducedChange = (event) => {
-      if (!event.matches) return;
-      document
-        .querySelectorAll(".reveal-pre")
-        .forEach((el) => el.classList.remove("reveal-pre", "is-visible"));
-      io.disconnect();
-      mo.disconnect();
-    };
-    reduced.addEventListener?.("change", onReducedChange);
+        clearTimeout(fallbackTimer);
+      })
+      .catch(() => {
+        root.classList.remove("aos-ready");
+        root.classList.add("aos-fallback");
+        clearTimeout(fallbackTimer);
+      });
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      io.disconnect();
-      mo.disconnect();
-      timers.forEach(clearTimeout);
-      reduced.removeEventListener?.("change", onReducedChange);
+      cancelled = true;
+      clearTimeout(fallbackTimer);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

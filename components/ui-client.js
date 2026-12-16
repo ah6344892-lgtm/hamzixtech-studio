@@ -52,7 +52,7 @@ export function ThemeToggle({ darkLabel, lightLabel }) {
 export function LanguageSwitcher({ locale, label }) {
   const pathname = usePathname() || "/";
   // Strip any locale prefix to get the language-neutral path.
-  const neutral = pathname.replace(/^\/(ur|ar|fr|es)(?=\/|$)/, "") || "/";
+  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
   return (
     <div className="lang-switcher">
       <span className="lang-icon" aria-hidden="true"><Icon name="globe" size={18} /></span>
@@ -313,9 +313,46 @@ export function ToastHost() {
   );
 }
 
-export function HeaderSearch({ action, label, placeholder }) {
+export function HeaderSearch({ action, label, placeholder, locale = "en" }) {
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(null);
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef(null);
+
+  // Lazy-load the small search index only when the visitor first
+  // focuses the header search — zero cost on normal page loads.
+  const loadIndex = () => {
+    if (index) return;
+    fetch("/search-index.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setIndex(Array.isArray(data) ? data : []))
+      .catch(() => setIndex([]));
+  };
+
+  useEffect(() => {
+    const onDoc = (e) => {
+      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const results = q && index
+    ? index
+        .filter((t) => t.n.toLowerCase().includes(q) || t.k.includes(q))
+        .slice(0, 7)
+    : [];
+
   return (
-    <form className="header-search" action={action} method="get" role="search">
+    <form
+      className="header-search"
+      action={action}
+      method="get"
+      role="search"
+      ref={boxRef}
+      onSubmit={() => setOpen(false)}
+    >
       <label className="sr-only" htmlFor="header-search-input">{label}</label>
       <Icon name="search" size={17} />
       <input
@@ -324,7 +361,29 @@ export function HeaderSearch({ action, label, placeholder }) {
         type="search"
         placeholder={placeholder}
         autoComplete="off"
+        value={query}
+        onFocus={() => { loadIndex(); setOpen(true); }}
+        onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+        onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+        aria-expanded={open && results.length > 0}
+        aria-controls="header-search-results"
       />
+      {open && results.length > 0 && (
+        <div className="header-search-results" id="header-search-results" role="listbox" aria-label={label}>
+          {results.map((t) => (
+            <Link
+              key={t.s}
+              href={localePath(locale, `/tools/${t.s}`)}
+              role="option"
+              aria-selected="false"
+              onClick={() => setOpen(false)}
+            >
+              <span className="hsr-name">{t.n}</span>
+              <span className="hsr-cat">{t.c}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </form>
   );
 }
@@ -364,7 +423,7 @@ export function MobileBottomNav({ locale = "en", labels }) {
   const navRef = useRef(null);
   const [indicator, setIndicator] = useState(null);
   const lp = (path) => localePath(locale, path);
-  const neutral = pathname.replace(/^\/(ur|ar|fr|es)(?=\/|$)/, "") || "/";
+  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
   const items = [
     { key: "home", icon: "home", label: labels.home, href: lp("/"), active: neutral === "/" },
     { key: "search", icon: "search", label: labels.search, href: `${lp("/")}#tool-search`, active: false },
@@ -426,5 +485,250 @@ export function MobileBottomNav({ locale = "en", labels }) {
         </Link>
       ))}
     </nav>
+  );
+}
+
+/* ── Command palette (Ctrl+K / Cmd+K) ─────────────────────────
+   Modal search over all tools. The tool index lazy-loads on
+   first open, so it costs nothing on normal page loads. */
+export function PaletteButton({ label }) {
+  return (
+    <button
+      type="button"
+      className="icon-btn header-search-btn"
+      aria-label={label}
+      title={label}
+      onClick={() => window.dispatchEvent(new CustomEvent("ht-open-palette"))}
+    >
+      <Icon name="search" size={19} />
+    </button>
+  );
+}
+
+export function CommandPalette({ locale = "en", labels }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(null);
+  const [active, setActive] = useState(0);
+  const [recent, setRecent] = useState([]);
+  const inputRef = useRef(null);
+
+  const loadIndex = () => {
+    if (index) return;
+    fetch("/search-index.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setIndex(Array.isArray(data) ? data : []))
+      .catch(() => setIndex([]));
+  };
+
+  useEffect(() => {
+    const openPalette = () => {
+      loadIndex();
+      try {
+        const list = JSON.parse(localStorage.getItem("ht-recent-tools") || "[]");
+        setRecent(Array.isArray(list) ? list.filter((x) => typeof x === "string") : []);
+      } catch { setRecent([]); }
+      setQuery("");
+      setActive(0);
+      setOpen(true);
+    };
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openPalette();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("ht-open-palette", openPalette);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("ht-open-palette", openPalette);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  useEffect(() => {
+    if (open) {
+      inputRef.current?.focus();
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  if (!open) return null;
+
+  const q = query.trim().toLowerCase();
+  const bySlug = new Map((index || []).map((t) => [t.s, t]));
+  const recentTools = recent.map((s) => bySlug.get(s)).filter(Boolean).slice(0, 6);
+  const results = q
+    ? (index || []).filter((t) => t.n.toLowerCase().includes(q) || t.k.includes(q)).slice(0, 12)
+    : recentTools;
+  const go = (tool) => {
+    setOpen(false);
+    if (tool) window.location.href = localePath(locale, `/tools/${tool.s}`);
+  };
+  const onInputKey = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === "Enter") { e.preventDefault(); go(results[active]); }
+    else if (e.key === "Escape") setOpen(false);
+  };
+
+  return (
+    <div className="palette-overlay" role="dialog" aria-modal="true" aria-label={labels.label} onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+      <div className="palette-box">
+        <div className="palette-input-row">
+          <Icon name="search" size={19} />
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            placeholder={labels.placeholder}
+            aria-label={labels.label}
+            autoComplete="off"
+            onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+            onKeyDown={onInputKey}
+          />
+          <kbd>Esc</kbd>
+        </div>
+        {!q && recentTools.length > 0 && <p className="palette-heading">{labels.recent}</p>}
+        <div className="palette-results" role="listbox" aria-label={labels.label}>
+          {results.map((tool, i) => (
+            <button
+              key={tool.s}
+              type="button"
+              role="option"
+              aria-selected={i === active}
+              className={`palette-item${i === active ? " active" : ""}`}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => go(tool)}
+            >
+              <span className="hsr-name">{tool.n}</span>
+              <span className="hsr-cat">{tool.c}</span>
+            </button>
+          ))}
+          {q && index && results.length === 0 && (
+            <p className="palette-empty">{labels.noResults.replace("{query}", query)}</p>
+          )}
+        </div>
+        <p className="palette-hint">{labels.hint}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ── PWA: service worker registration + install prompt ─────── */
+export function PwaRegister() {
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+  return null;
+}
+
+export function InstallButton({ label }) {
+  const [promptEvent, setPromptEvent] = useState(null);
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setPromptEvent(e);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
+  if (!promptEvent) return null;
+  return (
+    <button
+      type="button"
+      className="btn small install-btn"
+      onClick={async () => {
+        promptEvent.prompt();
+        try { await promptEvent.userChoice; } catch {}
+        setPromptEvent(null);
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
+/* ── Accessibility toolbar: text size + high contrast ────────
+   Settings persist in localStorage and apply via <html> data
+   attributes + CSS variables in globals.css. */
+export function AccessibilityToolbar({ labels }) {
+  const [open, setOpen] = useState(false);
+  const [fontScale, setFontScale] = useState(100);
+  const [contrast, setContrast] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("ht-a11y") || "{}");
+      if (saved.fontScale) setFontScale(saved.fontScale);
+      if (saved.contrast) setContrast(true);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = fontScale === 100 ? "" : `${fontScale}%`;
+    document.documentElement.dataset.contrast = contrast ? "high" : "";
+    try { localStorage.setItem("ht-a11y", JSON.stringify({ fontScale, contrast })); } catch {}
+  }, [fontScale, contrast]);
+
+  return (
+    <div className="a11y-toolbar">
+      <button
+        type="button"
+        className="icon-btn a11y-btn"
+        aria-label={labels.accessibility}
+        title={labels.accessibility}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span aria-hidden="true" className="a11y-icon">A+</span>
+      </button>
+      {open && (
+        <div className="a11y-panel" role="group" aria-label={labels.accessibility}>
+          <p className="a11y-title">{labels.accessibility}</p>
+          <div className="a11y-row">
+            <span>{labels.fontSize}</span>
+            <div className="a11y-font-btns">
+              <button type="button" className="btn secondary small" aria-label="A-" onClick={() => setFontScale((s) => Math.max(90, s - 10))}>A-</button>
+              <span className="a11y-scale">{fontScale}%</span>
+              <button type="button" className="btn secondary small" aria-label="A+" onClick={() => setFontScale((s) => Math.min(140, s + 10))}>A+</button>
+            </div>
+          </div>
+          <label className="a11y-row a11y-check">
+            <span>{labels.highContrast}</span>
+            <input type="checkbox" checked={contrast} onChange={(e) => setContrast(e.target.checked)} />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Embed code box (tool pages) ───────────────────────────── */
+export function EmbedCodeBox({ slug, label }) {
+  const [copied, setCopied] = useState(false);
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://hamzixtech-studio.vercel.app";
+  const code = `<iframe src="${origin}/embed/${slug}" width="100%" height="560" style="border:0;border-radius:16px" loading="lazy" title="${slug}"></iframe>`;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(code); } catch {}
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <div className="embed-box">
+      <h3>{label}</h3>
+      <div className="embed-row">
+        <code className="embed-code">{code}</code>
+        <button type="button" className="btn secondary small" onClick={copy}>
+          {copied ? "✓ Copied!" : "⧉ Copy"}
+        </button>
+      </div>
+    </div>
   );
 }

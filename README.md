@@ -1,5 +1,23 @@
-# HamzixTech Studio — 223 Free Online Tools
+# HamzixTech Studio — 410 Free Online Tools
 
+> **v5 Master Upgrade (2026-12-16, v5.0.0):** 187 genuinely new tools
+> added after a full duplicate audit (410 total, zero duplicates):
+> developer utilities (JSON Schema/TypeScript/GraphQL/YAML/TOML/CSS
+> generators), image and PDF tools, audio/video analyzers, security
+> tools, writing analyzers, business/maths calculators and web/network
+> tools. Also: AOS scroll animations (CDN, with a safety fallback so
+> content is never hidden), Ctrl+K command palette, instant header
+> search suggestions, per-tool share (OG) images, blog RSS feed
+> (/feed.xml), Report a problem button on every tool page, security
+> headers (CSP report-only), a /changelog page, and a compact
+> single-row mobile header. Also in v5: Roman Urdu as a 6th language
+> (/roman-urdu), PWA install + offline support, accessibility toolbar
+> (text size + high contrast), embeddable tool widgets (/embed/<slug>,
+> noindex) and Pakistan/local, YouTube/social, business, design,
+> education, health and fun tools. New libraries: ajv + js-yaml (both MIT,
+> dynamic-imported only inside their tools). Still zero cost: no paid
+> APIs or keys; replace the GitHub files and Vercel redeploys.
+>
 > **UI v3 (2026-12-16, v3.2.0):** animation + visual refinement +
 > performance polish on top of UI v2 — scroll-reveal/count-up motion,
 > refined cards/sections/typography, and a much lighter tool page:
@@ -23,8 +41,8 @@
 > GitHub repository with this version — Vercel redeploys automatically.
 
 An all-in-one, multilingual tools website built with **Next.js (JavaScript)**.
-Every one of the **223 tools** has its own SEO page (`/tools/<slug>`) and its own
-complete blog guide (`/blog/<tool-slug>-guide`), in **5 languages**: English
+Every one of the **410 tools** has its own SEO page (`/tools/<slug>`) and its own
+complete blog guide (`/blog/<tool-slug>-guide`), in **6 languages**: English
 (root URLs), Urdu (`/ur`, RTL), Arabic (`/ar`, RTL), French (`/fr`) and Spanish
 (`/es`). Each page has unique metadata, canonical + hreflang alternates,
 OpenGraph/Twitter tags and JSON-LD structured data, so Google can index and
@@ -53,7 +71,7 @@ rank every tool, guide, category and static page separately.
 
 ## ✨ What's inside
 
-**223 tools · 223 guides · 12 categories · 5 languages · dark + light mode**
+**410 tools · 410 guides · 12 categories · 6 languages · dark + light mode**
 
 | Category | Examples |
 |---|---|
@@ -134,7 +152,7 @@ Requires Node.js 18.18+.
   4. Add name + description translations in `lib/i18n-tools-ur.js`,
      `-ar.js`, `-fr.js` and `-es.js`.
   5. Rebuild/redeploy — SEO page, guide page, category listing, sitemap and
-     hreflang entries in all 5 languages are generated automatically.
+     hreflang entries in all 6 languages are generated automatically.
 - **UI text / languages:** edit `lib/i18n.js`. Legal-page translations are
   summaries; the English version is authoritative (noted on each page).
 - **Custom domain (optional, later):** Vercel → Project → Settings → Domains,
@@ -142,7 +160,7 @@ Requires Node.js 18.18+.
 
 ## 📈 SEO expectations (honest)
 
-The site is SEO-ready: 223 tool pages + 223 complete guides × 5 languages,
+The site is SEO-ready: 410 tool pages + 410 complete guides × 6 languages,
 unique titles/descriptions, structured data, internal linking, hreflang,
 sitemap and fast static pages. Multilingual pages and guides help a lot, but
 **ranking still takes time** — typically weeks to months, and no one can
@@ -170,7 +188,7 @@ components/              Header, Footer, search, cards, personal tools,
                          UI client pieces and all tool widgets
 lib/
   site.js                Brand settings (edit here)
-  tools.js + tools-data-*.js   Categories + 223 tools database
+  tools.js + tools-data-*.js   Categories + 410 tools database
   guides.js + guides-data-*.js Blog guide content per tool
   i18n.js                UI dictionary, categories, locale helpers
   i18n-tools-*.js        Tool name/description translations (ur/ar/fr/es)

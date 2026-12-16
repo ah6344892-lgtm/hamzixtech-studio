@@ -36,7 +36,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
     return tools.filter((tool) => {
       if (activeCategory !== "all" && tool.category !== activeCategory) return false;
       if (!q) return true;
-      const haystack = [tool.name, tool.shortDesc, tool.enName || "", ...(tool.keywords || [])]
+      const haystack = [tool.name, tool.shortDesc, tool.enName || "", Array.isArray(tool.keywords) ? tool.keywords.join(" ") : tool.keywords || ""]
         .join(" ")
         .toLowerCase();
       return q.split(/\s+/).every((word) => haystack.includes(word));

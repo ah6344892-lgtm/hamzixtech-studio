@@ -4,7 +4,7 @@ import site from "@/lib/site";
 import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
 import ToolWidget from "@/components/ToolWidget";
-import { ShareButtons } from "@/components/ui-client";
+import { EmbedCodeBox, ShareButtons } from "@/components/ui-client";
 import { FavoriteButton, ToolVisitTracker } from "@/components/personal-tools";
 import { guideSlugFor } from "@/lib/guides";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }) {
     title: local.name,
     description: local.desc,
     keywords: tool.keywords,
+    image: `/tools/${tool.slug}/opengraph-image`,
   });
 }
 
@@ -133,6 +134,12 @@ export default async function ToolPage({ params }) {
               removed: t.favoriteRemoved,
             }}
           />
+        <a
+          className="btn secondary small report-problem"
+          href={`mailto:${site.email}?subject=${encodeURIComponent(`Report a problem: ${tool.name} (${tool.slug})`)}`}
+        >
+          {t.reportProblem}
+        </a>
         <ShareButtons
           url={url}
           title={`${local.name} | ${site.name}`}
@@ -176,6 +183,8 @@ export default async function ToolPage({ params }) {
           </div>
         </aside>
       </div>
+
+      <EmbedCodeBox slug={tool.slug} label={t.embedTool} />
 
       <div className="guide-link-banner">
         <span>{fill(t.guideCta, { name: local.name })}</span>

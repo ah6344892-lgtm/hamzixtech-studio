@@ -10,7 +10,7 @@ const fontClasses = [inter.variable, jakarta.variable, nastaliq.variable, plexAr
 import site from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { BackToTop, CookieConsent, MobileBottomNav, ToastHost } from "@/components/ui-client";
+import { AccessibilityToolbar, BackToTop, CommandPalette, CookieConsent, MobileBottomNav, PwaRegister, ToastHost } from "@/components/ui-client";
 import { MotionEnhancer } from "@/components/motion-client";
 import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
 import { notFound } from "next/navigation";
@@ -105,6 +105,13 @@ export default async function LocaleLayout({ children, params }) {
     <html lang={locale} dir={dirFor(locale)} className={fontClasses} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* AOS (Animate On Scroll) — boss-requested CDN animation.
+            Safety: globals.css keeps [data-aos] visible until JS
+            adds .aos-ready right before AOS.init(), so a CDN or JS
+            failure can never blank the page. */}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
+        <noscript><style>{`[data-aos]{opacity:1!important;transform:none!important}`}</style></noscript>
+        <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog & Guides`} href="/feed.xml" />
         {gaId ? (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
@@ -148,6 +155,9 @@ export default async function LocaleLayout({ children, params }) {
           labels={{ home: t.home, search: t.searchLabel, categories: t.categories, blog: t.blog, favorites: t.favoriteTools, nav: t.mobileNav }}
         />
         <ToastHost />
+        <PwaRegister />
+        <AccessibilityToolbar labels={{ accessibility: t.accessibility, fontSize: t.fontSize, highContrast: t.highContrast }} />
+        <CommandPalette locale={locale} labels={{ placeholder: t.commandPalette, hint: t.paletteHint, recent: t.recentTools, noResults: t.noResults, label: t.searchLabel }} />
         <MotionEnhancer />
       </body>
     </html>

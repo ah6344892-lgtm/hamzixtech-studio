@@ -981,7 +981,7 @@ function KeywordDensityChecker() {
 function SerpSnippetPreview() {
   const [title, setTitle] = useState("Free Online Tools for Everyone — HamzixTech Studio");
   const [url, setUrl] = useState("https://hamzixtech.example/tools");
-  const [desc, setDesc] = useState("223 free online tools: media and PDF converters, calculators, SEO helpers, image tools and generators. No sign-up, works right in your browser.");
+  const [desc, setDesc] = useState("332 free online tools: media and PDF converters, calculators, SEO helpers, image tools and generators. No sign-up, works right in your browser.");
   const displayUrl = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const crumbs = displayUrl.split("/").filter(Boolean);
   const warn = (len, max, name) => len > max ? `⚠️ ${name} is ${len} characters — Google will likely truncate it around ${max}.` : null;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import site from "@/lib/site";
 import { categories, tools } from "@/lib/tools";
 import HomeSearch from "@/components/HomeSearch";
+import { NewsletterForm } from "@/components/ui-client";
 import { formatGuideDate, GUIDE_UPDATED, guideReadingMinutes, guideSlugFor } from "@/lib/guides";
 import { fill, getUi, localePath, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
@@ -100,6 +101,12 @@ export default async function BlogPage({ params }) {
           cta: t.readGuide,
         }}
       />
+
+      <section className="cta-box" data-aos="fade-up">
+        <h2>{t.newsletterTitle}</h2>
+        <p>{t.newsletterText}</p>
+        <NewsletterForm email={site.email} labels={{ emailPlaceholder: t.emailPlaceholder, subscribe: t.subscribe }} />
+      </section>
     </div>
   );
 }
