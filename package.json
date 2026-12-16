@@ -15,7 +15,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
-  "description": "HamzixTech Studio — 461 free online tools in 12 categories and 6 languages, each with its own SEO page and complete blog guide. Client-side media/PDF/image tools, dark mode, zero investment: free GitHub + Vercel, no paid APIs or keys.",
+  "description": "HamzixTech Studio — 484 free online tools in 12 categories and 6 languages, each with its own SEO page and complete blog guide. Client-side media/PDF/image tools, dark mode, zero investment: free GitHub + Vercel, no paid APIs or keys.",
   "engines": {
     "node": ">=18.18"
   },
@@ -27,5 +27,5 @@
     "lint": "next lint",
     "start": "next start"
   },
-  "version": "6.0.0"
+  "version": "7.0.0"
 }

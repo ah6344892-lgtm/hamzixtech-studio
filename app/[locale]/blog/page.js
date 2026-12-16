@@ -77,7 +77,7 @@ export default async function BlogPage({ params }) {
       ))}
 
       <nav className="breadcrumb" aria-label={t.breadcrumb}>
-        <Link href={lp("/")}>{t.home}</Link>
+        <Link href={lp("/")}><Icon name="home" size={15} /> {t.home}</Link>
         <span className="sep" aria-hidden="true">›</span>
         <span aria-current="page">{t.blog}</span>
       </nav>
@@ -116,6 +116,8 @@ export default async function BlogPage({ params }) {
           showing: t.showing,
           showingNote: "",
           noResults: t.noGuides,
+          clearSearch: t.clearSearch,
+          tryPopular: t.tryPopular,
           cta: t.readGuide,
         }}
       />

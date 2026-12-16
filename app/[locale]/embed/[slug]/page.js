@@ -31,7 +31,7 @@ export default async function EmbedPage({ params }) {
   return (
     <div className="embed-page">
       {/* Hide site chrome inside the iframe embed. */}
-      <style>{`.site-header,.site-footer,.mobile-bottom-nav,.cookie-banner,.back-to-top,.a11y-toolbar{display:none!important}body{padding-bottom:0!important}`}</style>
+      <style>{`.site-header,.site-footer,.mobile-bottom-nav,.cookie-banner,.back-to-top,.a11y-toolbar,.welcome-card,.whatsapp-float,.category-bar{display:none!important}body{padding-bottom:0!important}`}</style>
       <div className="embed-head">
         <h1>{local.name}</h1>
         <p>{local.desc}</p>

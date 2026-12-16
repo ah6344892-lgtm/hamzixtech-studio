@@ -27,7 +27,7 @@ function assignAosAttributes() {
   for (const group of AOS_GROUPS) {
     document.querySelectorAll(group.selector).forEach((el, i) => {
       if (el.hasAttribute("data-aos")) return;
-      if (el.closest(".search-grid") || el.closest(".hero")) return;
+      if (el.closest(".search-grid") || el.closest(".hero") || el.closest(".category-bar")) return;
       el.setAttribute("data-aos", group.animation);
       if (group.stagger) {
         const siblings = el.parentElement
@@ -73,7 +73,8 @@ export function MotionEnhancer() {
     return () => clearTimeout(timer);
   }, [pathname]);
 
-  // Header shadow on scroll.
+  // Header shadow + compact state on scroll (transform/opacity
+  // only in CSS, so the sticky header never shifts layout).
   useEffect(() => {
     const header = document.querySelector(".site-header");
     let ticking = false;
@@ -82,7 +83,10 @@ export function MotionEnhancer() {
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        if (header) header.classList.toggle("scrolled", window.scrollY > 8);
+        if (header) {
+          header.classList.toggle("scrolled", window.scrollY > 8);
+          header.classList.toggle("compact", window.scrollY > 160);
+        }
       });
     };
     onScroll();

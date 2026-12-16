@@ -1,7 +1,7 @@
 import Link from "next/link";
 import site from "@/lib/site";
 import { categories, getTool, popularSlugs, tools, toolsByCategory } from "@/lib/tools";
-import ToolCard from "@/components/ToolCard";
+import ToolCard, { isNewTool } from "@/components/ToolCard";
 import HomeSearch from "@/components/HomeSearch";
 import { PersonalToolSections } from "@/components/personal-tools";
 import { HeroStats } from "@/components/motion-client";
@@ -39,12 +39,21 @@ export default async function HomePage({ params }) {
       ...(local.name !== tool.name ? { enName: tool.name } : {}),
       shortDesc: local.desc,
       category: tool.category,
+      categoryName: localizedCategory(categories.find((c) => c.slug === tool.category), locale)?.name || "",
+      isNew: isNewTool(tool.slug),
       keywords: tool.keywords.join(" "),
       href: lp(`/tools/${tool.slug}`),
     };
   });
   const popularTools = popularSlugs.map(getTool).filter(Boolean);
   const trendingTools = ["image-enhancer","pdf-compressor","caption-generator","resume-builder","quote-calculator","advanced-zakat-calculator","photo-editor","subtitle-generator"].map(getTool).filter(Boolean);
+  const newTools = tools.slice(-8).reverse();
+  const popularChips = popularTools.slice(0, 6).map((tool) => ({
+    slug: tool.slug,
+    name: localizedTool(tool, locale).name,
+    category: tool.category,
+    href: lp(`/tools/${tool.slug}`),
+  }));
   const searchCategories = categories.map((c) => ({
     slug: c.slug,
     icon: c.icon,
@@ -105,7 +114,14 @@ export default async function HomePage({ params }) {
               removeFavorite: t.removeFavorite,
               favoriteSaved: t.favoriteSaved,
               favoriteRemoved: t.favoriteRemoved,
+              recentSearches: t.recentSearches,
+              clearRecent: t.clearRecent,
+              clearSearch: t.clearSearch,
+              showMore: t.showMore,
+              tryPopular: t.tryPopular,
+              newBadge: t.newBadge,
             }}
+            popular={popularChips}
           />
           </div>
           <HeroStats
@@ -124,6 +140,25 @@ export default async function HomePage({ params }) {
         </div>
       </section>
 
+      <nav className="category-bar" aria-label={t.categories}>
+        <div className="category-bar-inner">
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={lp(`/category/${category.slug}`)}
+              className="category-bar-item"
+              data-cat={category.slug}
+            >
+              <span className="nav-cat-icon" data-cat={category.slug} aria-hidden="true">
+                <CategoryIcon slug={category.slug} size={16} />
+              </span>
+              {localizedCategory(category, locale).name}
+              <span className="category-bar-count">{toolsByCategory(category.slug).length}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
+
       <div className="container">
         <PersonalToolSections
           tools={searchTools}
@@ -135,6 +170,15 @@ export default async function HomePage({ params }) {
             remove: t.removeFavorite,
             saved: t.favoriteSaved,
             removed: t.favoriteRemoved,
+            newBadge: t.newBadge,
+            exportFavorites: t.exportFavorites,
+            importFavorites: t.importFavorites,
+            favoritesExported: t.favoritesExported,
+            favoritesImported: t.favoritesImported,
+            favoritesImportError: t.favoritesImportError,
+            clearHistory: t.clearHistory,
+            historyCleared: t.historyCleared,
+            personalNote: t.personalNote,
           }}
         />
 
@@ -149,12 +193,24 @@ export default async function HomePage({ params }) {
           </div>
         </section>
 
-        <section className="section" aria-labelledby="trending-tools">
+        <section className="section section-trending" aria-labelledby="trending-tools">
           <div className="section-head" data-aos="fade-up">
             <h2 id="trending-tools"><span className="section-icon" aria-hidden="true"><Icon name="zap" size={20} /></span> {t.trendingTools}</h2>
           </div>
           <div className="grid">
             {trendingTools.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} locale={locale} showCategory />
+            ))}
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="new-tools">
+          <div className="section-head" data-aos="fade-up">
+            <h2 id="new-tools"><span className="section-icon" aria-hidden="true"><Icon name="sparkles" size={20} /></span> {t.newTools}</h2>
+            <span className="new-badge">{t.newBadge}</span>
+          </div>
+          <div className="grid">
+            {newTools.map((tool) => (
               <ToolCard key={tool.slug} tool={tool} locale={locale} showCategory />
             ))}
           </div>
@@ -186,7 +242,7 @@ export default async function HomePage({ params }) {
               const cat = localizedCategory(category, locale);
               const count = toolsByCategory(category.slug).length;
               return (
-                <Link key={category.slug} href={lp(`/category/${category.slug}`)} className="category-card">
+                <Link key={category.slug} href={lp(`/category/${category.slug}`)} className="category-card" data-cat={category.slug}>
                   <span className="category-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={25} /></span>
                   <h3>{cat.name}</h3>
                   <p>{cat.tagline}</p>

@@ -1,6 +1,6 @@
 # HamzixTech Studio
 
-> HamzixTech Studio is an all-in-one free online tools website with 461 tools in 12 categories and 6 languages (English, Urdu, Arabic, French, Spanish, Roman Urdu). Every tool runs privately in the browser with no sign-up, and every tool has a complete guide.
+> HamzixTech Studio is an all-in-one free online tools website with 484 tools in 12 categories and 6 languages (English, Urdu, Arabic, French, Spanish, Roman Urdu). Every tool runs privately in the browser with no sign-up, and every tool has a complete guide.
 
 ## Key pages
 - Homepage: https://hamzixtech-studio.vercel.app/

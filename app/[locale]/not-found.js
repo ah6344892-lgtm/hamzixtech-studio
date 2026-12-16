@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getTool, popularSlugs } from "@/lib/tools";
+import { categories, getTool, popularSlugs } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
-import { Icon } from "@/components/icons";
+import { CategoryIcon, Icon } from "@/components/icons";
 
 // Note: not-found does not receive route params, so it renders in
 // English with links to popular tools; localized 404 URLs still
@@ -23,9 +23,16 @@ export default function NotFound() {
         </p>
       </div>
       <form action="/" method="get" role="search" style={{ maxWidth: 560, margin: "0 auto 30px", display: "flex", gap: 10 }}>
-        <input type="search" name="q" placeholder="Search 461 free tools…" aria-label="Search tools" style={{ flex: 1 }} />
+        <input type="search" name="q" placeholder="Search 484 free tools…" aria-label="Search tools" style={{ flex: 1 }} />
         <button type="submit" className="btn">Search</button>
       </form>
+      <div className="chips" role="group" aria-label="Categories" style={{ marginBottom: 26 }}>
+        {categories.map((c) => (
+          <Link key={c.slug} href={`/category/${c.slug}`} className="chip" data-cat={c.slug}>
+            <CategoryIcon slug={c.slug} size={15} /> {c.name}
+          </Link>
+        ))}
+      </div>
       <div className="grid">
         {popular.map((tool) => (
           <ToolCard key={tool.slug} tool={tool} showCategory />

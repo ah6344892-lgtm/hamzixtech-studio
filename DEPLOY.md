@@ -36,7 +36,7 @@ Na domain khareedna hai, na hosting, na koi API key. Total time: **10–15 minut
 
 ## ✨ Is version mein kya hai?
 
-- **461 tools + 461 complete blog guides**, **12 categories**
+- **484 tools + 484 complete blog guides**, **12 categories**
 - **6 languages:** English, Urdu (RTL), Arabic (RTL), French, Spanish
 - **Dark + light mode**, mobile-friendly professional UI/UX
 - Media tools: **MP4 to MP3, WebM to MP4, MP4 to GIF, video trimmer/compressor**

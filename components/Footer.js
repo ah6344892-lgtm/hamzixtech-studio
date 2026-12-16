@@ -1,6 +1,6 @@
 import Link from "next/link";
 import site from "@/lib/site";
-import { categories, getTool, popularSlugs } from "@/lib/tools";
+import { categories, getTool, popularSlugs, tools, toolsByCategory } from "@/lib/tools";
 import { getUi, localeNames, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { InstallButton, NewsletterForm } from "./ui-client";
 import { CategoryIcon, Icon, LogoMark } from "./icons";
@@ -9,6 +9,7 @@ export default function Footer({ locale = "en" }) {
   const t = getUi(locale);
   const lp = (path) => localePath(locale, path);
   const popular = popularSlugs.map(getTool).filter(Boolean);
+  const newSlugs = new Set(tools.slice(-24).map((tool) => tool.slug));
   const year = new Date().getFullYear();
   const companyLinks = [
     ["about", t.pages.about],
@@ -38,6 +39,16 @@ export default function Footer({ locale = "en" }) {
   ];
   return (
     <footer className="site-footer">
+      <div className="footer-newsletter">
+        <div className="footer-newsletter-text">
+          <h4>{t.newsletterTitle}</h4>
+          <p>{t.newsletterText}</p>
+        </div>
+        <NewsletterForm
+          email={site.email}
+          labels={{ emailPlaceholder: t.emailPlaceholder, subscribe: t.subscribe }}
+        />
+      </div>
       <div className="footer-grid">
         <div className="footer-brand">
           <Link href={lp("/")} className="logo footer-logo">
@@ -48,13 +59,8 @@ export default function Footer({ locale = "en" }) {
           <p>
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </p>
-          <h4>{t.newsletterTitle}</h4>
-          <p>{t.newsletterText}</p>
+          <p className="footer-trust">{t.dataStays}</p>
           <InstallButton label={t.installApp} />
-          <NewsletterForm
-            email={site.email}
-            labels={{ emailPlaceholder: t.emailPlaceholder, subscribe: t.subscribe }}
-          />
         </div>
 
         <nav className="footer-col-cats" data-aos="fade-up" aria-label={t.categories}>
@@ -63,7 +69,9 @@ export default function Footer({ locale = "en" }) {
             {categories.map((c) => (
               <li key={c.slug}>
                 <Link href={lp(`/category/${c.slug}`)}>
-                  <span className="footer-cat-icon" data-cat={c.slug} aria-hidden="true"><CategoryIcon slug={c.slug} size={15} /></span> {localizedCategory(c, locale).name}
+                  <span className="footer-cat-icon" data-cat={c.slug} aria-hidden="true"><CategoryIcon slug={c.slug} size={15} /></span>
+                  <span className="footer-link-name">{localizedCategory(c, locale).name}</span>
+                  <span className="footer-count">{toolsByCategory(c.slug).length}</span>
                 </Link>
               </li>
             ))}
@@ -75,7 +83,10 @@ export default function Footer({ locale = "en" }) {
           <ul>
             {popular.map((tool) => (
               <li key={tool.slug}>
-                <Link href={lp(`/tools/${tool.slug}`)}>{localizedTool(tool, locale).name}</Link>
+                <Link href={lp(`/tools/${tool.slug}`)}>
+                  <span className="footer-link-name">{localizedTool(tool, locale).name}</span>
+                  {newSlugs.has(tool.slug) ? <span className="new-badge new-badge-footer">{t.newBadge}</span> : null}
+                </Link>
               </li>
             ))}
           </ul>
@@ -109,7 +120,13 @@ export default function Footer({ locale = "en" }) {
       <div className="footer-bottom">
         <div className="footer-bottom-inner">
           <span>© {year} {site.name}. {t.rights}</span>
-          <span>{t.dataStays}</span>
+          <nav className="footer-sitemap-links" aria-label={t.pages["sitemap-page"]}>
+            <Link href={lp("/sitemap-page")}>{t.pages["sitemap-page"]}</Link>
+            <Link href="/sitemap.xml">XML Sitemap</Link>
+            <Link href="/feed.xml">RSS</Link>
+            <Link href={lp("/blog")}>{t.blog}</Link>
+            <Link href={lp("/changelog")}>{t.pages.changelog}</Link>
+          </nav>
         </div>
       </div>
     </footer>

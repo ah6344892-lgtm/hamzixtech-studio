@@ -10,6 +10,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
+import { DropZone } from "./tool-helpers";
 
 const fmtBytes = (bytes) => {
   if (!Number.isFinite(bytes)) return "—";
@@ -122,41 +123,16 @@ const channelsOf = (audioBuffer) =>
   );
 
 function FilePicker({ accept, multiple = false, label, onFiles }) {
-  const inputRef = useRef(null);
-  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState("");
   return (
-    <div
-      className={`drop-zone${dragging ? " dragging" : ""}`}
-      role="button"
-      tabIndex={0}
-      aria-label={label}
-      onClick={() => inputRef.current?.click()}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") inputRef.current?.click(); }}
-      onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        const files = [...e.dataTransfer.files];
-        if (files.length) onFiles(multiple ? files : [files[0]]);
-      }}
-    >
-      <div style={{ fontSize: "2rem" }} aria-hidden="true">📁</div>
-      <strong>{label}</strong>
-      <div className="hint">Click to choose, or drag &amp; drop here. Your file never leaves your device.</div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        hidden
-        onChange={(e) => {
-          const files = [...e.target.files];
-          if (files.length) onFiles(files);
-          e.target.value = "";
-        }}
-      />
-    </div>
+    <>
+      <DropZone label={label} accept={accept} multiple={multiple} icon="📁" paste={!multiple}
+        fileLabel="file" maxBytes={500 * 1024 * 1024}
+        hint={`Click, drag & drop${multiple ? " (multiple files OK)" : ", or paste (Ctrl+V)"}. Your file never leaves your device.`}
+        onFiles={(_first, valid) => { setError(""); onFiles(valid); }}
+        onError={(msg) => setError(msg)} />
+      {error && <div className="error-box" role="alert">{error}</div>}
+    </>
   );
 }
 

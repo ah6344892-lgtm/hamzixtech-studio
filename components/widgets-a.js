@@ -3,11 +3,13 @@
 // ─────────────────────────────────────────────────────────────
 // HamzixTech Studio — widgets A (45 tools)
 // Text tools, calculators, health/finance tools and converters.
-// Everything runs 100% client-side; no network calls, no storage.
+// Everything runs 100% client-side; no network calls. Calculator
+// history is kept only in the visitor's own localStorage.
 // Built on three small engines: TextTransform, Calc, converters.
 // ─────────────────────────────────────────────────────────────
 
 import { useMemo, useState } from "react";
+import { HistoryPanel, printSummary, toast, useLocalHistory } from "./tool-helpers";
 
 /* ───────────────────────── shared helpers ───────────────────────── */
 
@@ -173,9 +175,9 @@ function OptCheck({ label, checked, onChange }) {
    n(key, fallback?) parses a float; fallback used when empty/invalid. */
 
 function Calc({ id, fields, compute, note = null, hint = null }) {
-  const [values, setValues] = useState(() =>
-    Object.fromEntries(fields.map((f) => [f.key, f.def ?? ""]))
-  );
+  const defaults = () => Object.fromEntries(fields.map((f) => [f.key, f.def ?? ""]));
+  const [values, setValues] = useState(defaults);
+  const { history, add: addHistory, clear: clearHistory } = useLocalHistory(`ht-calc-history-${id}`);
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }));
 
   const missing = fields.some(
@@ -239,8 +241,28 @@ function Calc({ id, fields, compute, note = null, hint = null }) {
             text={result.rows.map((r) => `${r.label}: ${r.value}`).join("\n")}
             label="Copy results"
           />
+          <button type="button" className="btn secondary small" onClick={() => {
+            const first = result.rows[0];
+            addHistory({
+              label: fields.map((f) => `${f.label}: ${values[f.key]}`).join(", ").slice(0, 120),
+              value: first ? `${first.label}: ${first.value}` : "Result",
+              inputs: { ...values },
+            });
+            toast("Saved to history (this device only)");
+          }}>🕘 Save to history</button>
+          <button type="button" className="btn secondary small" onClick={() =>
+            printSummary({
+              title: id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+              rows: [
+                ...fields.map((f) => [f.label, String(values[f.key] ?? "")]),
+                ...result.rows.map((r) => [r.label, String(r.value)]),
+              ],
+            })}>🖨 Print / PDF</button>
+          <button type="button" className="btn secondary small" onClick={() => setValues(defaults())}>↺ Reset</button>
         </div>
       )}
+      <HistoryPanel history={history} onClear={clearHistory}
+        onRestore={(entry) => entry.inputs && setValues({ ...defaults(), ...entry.inputs })} />
     </div>
   );
 }

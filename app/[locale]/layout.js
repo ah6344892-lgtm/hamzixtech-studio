@@ -10,7 +10,9 @@ const fontClasses = [inter.variable, jakarta.variable, nastaliq.variable, plexAr
 import site from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { AccessibilityToolbar, BackToTop, CommandPalette, CookieConsent, MobileBottomNav, PwaRegister, ToastHost, WhatsAppFloat } from "@/components/ui-client";
+import { AccessibilityToolbar, BackToTop, CommandPalette, CookieConsent, KeyboardShortcutsHelp, MobileBottomNav, PwaRegister, ToastHost, WelcomeTour, WhatsAppFloat } from "@/components/ui-client";
+import { tools } from "@/lib/tools";
+import { fill } from "@/lib/i18n";
 import { MotionEnhancer } from "@/components/motion-client";
 import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
 import { notFound } from "next/navigation";
@@ -79,7 +81,7 @@ export const viewport = {
 
 // Runs before first paint: applies saved theme (or the device
 // preference) so there is no flash of the wrong theme.
-const themeScript = `(function(){try{var t=localStorage.getItem("ht-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("ht-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;var a=JSON.parse(localStorage.getItem("ht-a11y")||"{}");if(a.fontScale&&a.fontScale!==100){document.documentElement.style.fontSize=a.fontScale+"%";}if(a.contrast){document.documentElement.dataset.contrast="high";}if(a.reading){document.documentElement.dataset.reading="on";}}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
@@ -199,8 +201,13 @@ export default async function LocaleLayout({ children, params }) {
         />
         <ToastHost />
         <PwaRegister />
-        <AccessibilityToolbar labels={{ accessibility: t.accessibility, fontSize: t.fontSize, highContrast: t.highContrast }} />
-        <CommandPalette locale={locale} labels={{ placeholder: t.commandPalette, hint: t.paletteHint, recent: t.recentTools, noResults: t.noResults, label: t.searchLabel }} />
+        <AccessibilityToolbar labels={{ accessibility: t.accessibility, fontSize: t.fontSize, highContrast: t.highContrast, readingMode: t.readingMode, clearRecent: t.clearRecent }} />
+        <CommandPalette locale={locale} labels={{ placeholder: t.commandPalette, hint: t.paletteHint, recent: t.recentTools, favorites: t.favoriteTools, noResults: t.noResults, label: t.searchLabel }} />
+        <KeyboardShortcutsHelp labels={{ shortcutsTitle: t.shortcutsTitle, shortcutPalette: t.shortcutPalette, shortcutSearch: t.shortcutSearch, shortcutHelp: t.shortcutHelp, shortcutClose: t.shortcutClose, closeMenu: t.closeMenu }} />
+        <WelcomeTour
+          ctaHref={`${localePath(locale, "/")}#tool-search`}
+          labels={{ welcomeTitle: t.welcomeTitle, welcomeText: fill(t.welcomeText, { count: tools.length }), welcomeCta: t.welcomeCta, gotIt: t.gotIt, closeMenu: t.closeMenu }}
+        />
         <WhatsAppFloat label={t.whatsapp} />
         <MotionEnhancer />
       </body>

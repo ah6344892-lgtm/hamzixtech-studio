@@ -1,13 +1,30 @@
 import Link from "next/link";
 import site from "@/lib/site";
-import { categories, tools } from "@/lib/tools";
+import { categories, tools, toolsByCategory } from "@/lib/tools";
 import { getUi, localePath, localizedCategory } from "@/lib/i18n";
-import { HeaderSearch, LanguageSwitcher, MobileLanguageList, MobileNav, PaletteButton, ThemeToggle } from "./ui-client";
-import { CategoryIcon, Icon, LogoMark } from "./icons";
+import { HeaderNav, HeaderSearch, LanguageSwitcher, MobileLanguageList, PaletteButton, ThemeToggle } from "./ui-client";
+import { LogoMark } from "./icons";
 
+// v7 header: logo | nav (click/tap All-Tools dropdown with
+// counts + active tab) | search field (icon -> palette on
+// smaller screens, so search exists at every size) | language
+// + theme. Mobile: one compact row, panel menu with a
+// 2-column category grid and a 48px language list.
 export default function Header({ locale = "en" }) {
   const t = getUi(locale);
   const lp = (path) => localePath(locale, path);
+  const navCategories = categories.map((c) => ({
+    slug: c.slug,
+    name: localizedCategory(c, locale).name,
+    href: lp(`/category/${c.slug}`),
+    count: toolsByCategory(c.slug).length,
+  }));
+  const navLinks = [
+    { key: "blog", label: t.blog, href: lp("/blog"), match: "/blog" },
+    { key: "about", label: t.about, href: lp("/about"), match: "/about" },
+    { key: "contact", label: t.contact, href: lp("/contact"), match: "/contact" },
+    { key: "hire-us", label: t.pages["hire-us"] || "Hire Us", href: lp("/hire-us"), match: "/hire-us" },
+  ];
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -15,30 +32,34 @@ export default function Header({ locale = "en" }) {
           <LogoMark />
           <span className="logo-word"><strong>HamzixTech</strong><span className="logo-studio">Studio</span></span>
         </Link>
-        <MobileNav menuLabel={t.menu} closeLabel={t.closeMenu} navLabel={t.mainNav}>
-          <div className="nav-dropdown">
-            <button type="button" className="nav-drop-btn" aria-haspopup="true">
-              {t.allTools} ({tools.length}) <Icon name="chevronDown" size={16} />
-            </button>
-            <div className="nav-drop-menu">
-              {categories.map((c) => (
-                <Link key={c.slug} href={lp(`/category/${c.slug}`)}>
-                  <span className="nav-cat-icon" data-cat={c.slug} aria-hidden="true"><CategoryIcon slug={c.slug} size={17} /></span> {localizedCategory(c, locale).name}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <Link href={lp("/blog")}>{t.blog}</Link>
-          <Link href={lp("/about")}>{t.about}</Link>
-          <Link href={lp("/contact")}>{t.contact}</Link>
-          <Link href={lp("/hire-us")}>{t.pages["hire-us"] || "Hire Us"}</Link>
+        <HeaderNav
+          categories={navCategories}
+          links={navLinks}
+          allToolsLabel={t.allTools}
+          toolsCount={tools.length}
+          menuLabel={t.menu}
+          closeLabel={t.closeMenu}
+          navLabel={t.mainNav}
+        >
           <MobileLanguageList locale={locale} label={t.language} />
-        </MobileNav>
-        <HeaderSearch action={lp("/")} label={t.searchLabel} placeholder={t.searchLabel} locale={locale} />
-<PaletteButton label={t.searchLabel} />
+        </HeaderNav>
+        <HeaderSearch
+          action={lp("/")}
+          label={t.searchLabel}
+          placeholder={t.searchLabel}
+          locale={locale}
+          labels={{ recentSearches: t.recentSearches, clearRecent: t.clearRecent, clearSearch: t.clearSearch }}
+        />
+        <PaletteButton label={t.searchLabel} />
         <div className="header-actions">
           <LanguageSwitcher locale={locale} label={t.language} />
-          <ThemeToggle darkLabel={t.darkMode} lightLabel={t.lightMode} />
+          <ThemeToggle
+            darkLabel={t.darkMode}
+            lightLabel={t.lightMode}
+            autoLabel={t.themeAuto}
+            themeLight={t.themeLight}
+            themeDark={t.themeDark}
+          />
         </div>
       </div>
     </header>

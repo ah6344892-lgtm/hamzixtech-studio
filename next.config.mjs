@@ -19,7 +19,7 @@ const nextConfig = {
       "connect-src 'self' https: blob: data:",
       "worker-src 'self' blob:",
       "font-src 'self' data:",
-      "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://pagead2.googlesyndication.com",
+      "frame-src https: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://pagead2.googlesyndication.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self' mailto:",

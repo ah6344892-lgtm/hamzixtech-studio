@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import site from "@/lib/site";
 import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
-import { ShareButtons } from "@/components/ui-client";
+import { ReadingProgress, ShareButtons } from "@/components/ui-client";
 import { TocScrollSpy } from "@/components/motion-client";
 import {
   formatGuideDate,
@@ -78,9 +78,10 @@ export default async function GuidePage({ params }) {
     };
     return (
       <div className="container">
+        <ReadingProgress />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <nav className="breadcrumb" aria-label={t.breadcrumb}>
-          <Link href="/">{t.home}</Link>
+          <Link href="/"><Icon name="home" size={15} /> {t.home}</Link>
           <span className="sep" aria-hidden="true">›</span>
           <Link href="/blog">{t.blog}</Link>
           <span className="sep" aria-hidden="true">›</span>
@@ -211,8 +212,9 @@ export default async function GuidePage({ params }) {
         />
       ))}
 
+      <ReadingProgress />
       <nav className="breadcrumb" aria-label={t.breadcrumb}>
-        <Link href={lp("/")}>{t.home}</Link>
+        <Link href={lp("/")}><Icon name="home" size={15} /> {t.home}</Link>
         <span className="sep" aria-hidden="true">›</span>
         <Link href={lp("/blog")}>{t.blog}</Link>
         <span className="sep" aria-hidden="true">›</span>

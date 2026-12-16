@@ -10,6 +10,7 @@ import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
 import ToolCard from "@/components/ToolCard";
 import { getCollection } from "@/lib/collections";
+import { ContactCard, FeatureRequestVoting, TrustBadges } from "@/components/tool-page-extras";
 import { getTool } from "@/lib/tools";
 
 // Static professional pages: about, contact, privacy, terms,
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
 function Breadcrumb({ locale, t, label }) {
   return (
     <nav className="breadcrumb" aria-label={t.breadcrumb}>
-      <Link href={localePath(locale, "/")}>{t.home}</Link>
+      <Link href={localePath(locale, "/")}><Icon name="home" size={15} /> {t.home}</Link>
       <span className="sep" aria-hidden="true">›</span>
       <span aria-current="page">{label}</span>
     </nav>
@@ -287,6 +288,13 @@ export default async function StaticPage({ params }) {
             <a className="btn secondary" href={`mailto:${site.email}`}>{site.email}</a>
           </div>
         </div>
+      )}
+      {page === "roadmap" && <FeatureRequestVoting locale={locale} />}
+      {page === "about" && (
+        <>
+          <TrustBadges locale={locale} />
+          <ContactCard locale={locale} />
+        </>
       )}
       {page === "brand" && (
         <div className="cta-box">

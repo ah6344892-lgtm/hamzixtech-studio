@@ -3,6 +3,7 @@
 // Image + PDF expansion widgets — all client-side.
 
 import { useEffect, useRef, useState } from "react";
+import { BeforeAfterSlider, CopyBtn, DropZone, makeSampleImageFile, toast } from "./tool-helpers";
 
 const fmtBytes = (b) => (!Number.isFinite(b) ? "—" : b < 1024 * 1024 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1048576).toFixed(2)} MB`);
 function downloadBlob(blob, filename) {
@@ -36,28 +37,15 @@ function useImageFile() {
 }
 
 function ImagePicker({ label, onPick, accept = "image/*" }) {
-  const ref = useRef(null);
-  const [drag, setDrag] = useState(false);
-  useEffect(() => {
-    const onPaste = (e) => {
-      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
-      if (item) onPick(item.getAsFile());
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  }, [onPick]);
+  const [error, setError] = useState("");
   return (
-    <div className={`drop-zone${drag ? " dragging" : ""}`} role="button" tabIndex={0} aria-label={label}
-      onClick={() => ref.current?.click()}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") ref.current?.click(); }}
-      onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-      onDragLeave={() => setDrag(false)}
-      onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files[0]) onPick(e.dataTransfer.files[0]); }}>
-      <div style={{ fontSize: "2rem" }} aria-hidden="true">🖼️</div>
-      <strong>{label}</strong>
-      <div className="hint">Click, drag &amp; drop, or paste (Ctrl+V). Your image never leaves your device.</div>
-      <input ref={ref} type="file" accept={accept} hidden onChange={(e) => { if (e.target.files[0]) onPick(e.target.files[0]); e.target.value = ""; }} />
-    </div>
+    <>
+      <DropZone label={label} accept={accept} icon="🖼️" fileLabel="image" paste
+        hint="Click, drag & drop, or paste (Ctrl+V). Your image never leaves your device."
+        onFiles={(f) => { setError(""); onPick(f); }}
+        onError={(msg) => setError(msg)} />
+      {error && <div className="error-box" role="alert">{error}</div>}
+    </>
   );
 }
 
@@ -108,13 +96,25 @@ function ImageConvert({ toFormat, pickLabel, convertLabel, showQuality }) {
         <div>
           <label className="field-label" htmlFor="img-quality">Quality: {quality}%</label>
           <input id="img-quality" type="range" min="10" max="100" value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
+          <div className="btn-row">
+            {[["WhatsApp / small", 60], ["Web balanced", 82], ["High quality", 92], ["Print / max", 100]].map(([label, q]) => (
+              <button key={q} type="button" className={`chip${quality === q ? " active" : ""}`} onClick={() => setQuality(q)}>{label} · {q}%</button>
+            ))}
+          </div>
         </div>
       )}
       {error && <div className="error-box">{error}</div>}
       <div className="btn-row">
         <button type="button" className="btn" disabled={!img} onClick={convert}>{convertLabel}</button>
+        {!img && (
+          <button type="button" className="btn secondary" onClick={async () => {
+            try { pick(await makeSampleImageFile()); setResult(null); }
+            catch { toast("Sample image could not be created in this browser."); }
+          }}>✨ Try a sample image</button>
+        )}
         {result && <button type="button" className="btn secondary" onClick={() => downloadBlob(result.blob, result.filename)}>⬇️ Download again ({fmtBytes(result.blob.size)})</button>}
       </div>
+      {result && url && <BeforeAfterSlider before={url} after={result.url} alt="Converted image comparison" />}
       {result && <div className="success-box">✅ {result.filename} — {fmtBytes(file.size)} → {fmtBytes(result.blob.size)}. Converted in your browser.</div>}
     </div>
   );
@@ -407,20 +407,15 @@ function ColorPickerFromImage() {
 
 /* ── PDF expansion ── */
 function PdfPicker({ label, onPick }) {
-  const ref = useRef(null);
-  const [drag, setDrag] = useState(false);
+  const [error, setError] = useState("");
   return (
-    <div className={`drop-zone${drag ? " dragging" : ""}`} role="button" tabIndex={0} aria-label={label}
-      onClick={() => ref.current?.click()}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") ref.current?.click(); }}
-      onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-      onDragLeave={() => setDrag(false)}
-      onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files[0]) onPick(e.dataTransfer.files[0]); }}>
-      <div style={{ fontSize: "2rem" }} aria-hidden="true">📄</div>
-      <strong>{label}</strong>
-      <div className="hint">Click or drag &amp; drop. Your PDF never leaves your device.</div>
-      <input ref={ref} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { if (e.target.files[0]) onPick(e.target.files[0]); e.target.value = ""; }} />
-    </div>
+    <>
+      <DropZone label={label} accept="application/pdf,.pdf" icon="📄" fileLabel="PDF"
+        hint="Click or drag & drop. Your PDF never leaves your device."
+        onFiles={(f) => { setError(""); onPick(f); }}
+        onError={(msg) => setError(msg)} />
+      {error && <div className="error-box" role="alert">{error}</div>}
+    </>
   );
 }
 
@@ -430,7 +425,6 @@ function PdfToText() {
   const [pages, setPages] = useState(0);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
 
   const onPick = async (picked) => {
     setFile(picked); setText(""); setError(""); setProgress(0);
@@ -481,9 +475,7 @@ function PdfToText() {
           <label className="field-label" htmlFor="pdf-text">Extracted text</label>
           <textarea id="pdf-text" value={text} readOnly style={{ minHeight: 260 }} />
           <div className="btn-row">
-            <button type="button" className="btn" onClick={async () => { await navigator.clipboard.writeText(text).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-              {copied ? "✓ Copied!" : "⧉ Copy text"}
-            </button>
+            <CopyBtn text={text} label="Copy text" className="btn" />
             <button type="button" className="btn secondary" onClick={() => downloadBlob(new Blob([text], { type: "text/plain" }), `${baseName(file.name)}.txt`)}>
               ⬇️ Download .txt
             </button>

@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import site from "@/lib/site";
 import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
-import ToolCard from "@/components/ToolCard";
+import ToolCard, { isNewTool } from "@/components/ToolCard";
 import ToolWidget from "@/components/ToolWidget";
-import { AdSlot, EmbedCodeBox, ShareButtons, ToolRating } from "@/components/ui-client";
+import { AdSlot, ShareButtons, ToolRating } from "@/components/ui-client";
+import { EmbedBoxEnhanced, FeedbackWidget, RatingUsageInfo, ShareImageButton } from "@/components/tool-page-extras";
 import { FavoriteButton, ToolVisitTracker } from "@/components/personal-tools";
 import { formatGuideDate, guideSlugFor, GUIDE_UPDATED } from "@/lib/guides";
 import { toolsByCategory } from "@/lib/tools";
@@ -120,7 +121,7 @@ export default async function ToolPage({ params }) {
       ))}
 
       <nav className="breadcrumb" aria-label={t.breadcrumb}>
-        <Link href={lp("/")}>{t.home}</Link>
+        <Link href={lp("/")}><Icon name="home" size={15} /> {t.home}</Link>
         <span className="sep" aria-hidden="true">›</span>
         {cat && (
           <>
@@ -133,7 +134,10 @@ export default async function ToolPage({ params }) {
 
       <ToolVisitTracker slug={tool.slug} />
       <div className="tool-hero">
-        {cat && <span className="badge" data-cat={category.slug}><CategoryIcon slug={category.slug} size={14} /> {cat.name}</span>}
+        <span className="tool-hero-badges">
+          {cat && <span className="badge" data-cat={category.slug}><CategoryIcon slug={category.slug} size={14} /> {cat.name}</span>}
+          {isNewTool(tool.slug) ? <span className="new-badge">{t.newBadge}</span> : null}
+        </span>
         <h1><span className="title-icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={28} /></span> {local.name}</h1>
         <p className="intro">{intro}</p>
         <div className="guide-meta">
@@ -156,6 +160,7 @@ export default async function ToolPage({ params }) {
         >
           {t.reportProblem}
         </a>
+        <ShareImageButton slug={tool.slug} name={local.name} locale={locale} />
         <ShareButtons
           url={url}
           title={`${local.name} | ${site.name}`}
@@ -165,7 +170,7 @@ export default async function ToolPage({ params }) {
       </div>
 
       <div className="tool-layout">
-        <div className="widget-card">
+        <div className="widget-card" data-cat={tool.category}>
           <ToolWidget slug={tool.widget} locale={locale} />
         </div>
 
@@ -175,8 +180,12 @@ export default async function ToolPage({ params }) {
             <ul>
               {related.slice(0, 5).map((r) => (
                 <li key={r.slug}>
-                  <Link href={lp(`/tools/${r.slug}`)}>
-                    <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span> {localizedTool(r, locale).name}
+                  <Link href={lp(`/tools/${r.slug}`)} className="side-tool-link">
+                    <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span>
+                    <span className="side-tool-text">
+                      <span className="side-tool-name">{localizedTool(r, locale).name}{isNewTool(r.slug) ? <span className="new-badge new-badge-inline">{t.newBadge}</span> : null}</span>
+                      <span className="side-tool-desc">{localizedTool(r, locale).desc}</span>
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -204,7 +213,9 @@ export default async function ToolPage({ params }) {
 
       <AdSlot slot="tool-page" />
 
-      <EmbedCodeBox slug={tool.slug} label={t.embedTool} />
+      <EmbedBoxEnhanced slug={tool.slug} name={local.name} locale={locale} />
+      <RatingUsageInfo slug={tool.slug} locale={locale} />
+      <FeedbackWidget slug={tool.slug} name={local.name} locale={locale} />
 
       <div className="guide-link-banner">
         <span>{fill(t.guideCta, { name: local.name })}</span>
@@ -244,8 +255,8 @@ export default async function ToolPage({ params }) {
       </section>
 
       <nav className="btn-row" aria-label="More tools in this category" style={{ justifyContent: "space-between", margin: "26px 0" }}>
-        {prevTool && <Link className="btn secondary small" href={lp(`/tools/${prevTool.slug}`)}>← {localizedTool(prevTool, locale).name}</Link>}
-        {nextTool && <Link className="btn secondary small" href={lp(`/tools/${nextTool.slug}`)}>{localizedTool(nextTool, locale).name} →</Link>}
+        {prevTool && <Link className="btn secondary small prev-next-link" href={lp(`/tools/${prevTool.slug}`)}><span className="prev-next-arrow prev" aria-hidden="true">←</span> {localizedTool(prevTool, locale).name}</Link>}
+        {nextTool && <Link className="btn secondary small prev-next-link" href={lp(`/tools/${nextTool.slug}`)}>{localizedTool(nextTool, locale).name} <span className="prev-next-arrow next" aria-hidden="true">→</span></Link>}
       </nav>
 
       <section className="content-block" aria-labelledby="more-tools">
