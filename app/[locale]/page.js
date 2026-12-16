@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
     locale,
     path: "/",
     title: `${site.name} — ${site.tagline} | ${tools.length}+ ${t.allTools}`,
-    description: fill(t.heroText, { count: tools.length }),
+    description: t.metaDesc || fill(t.heroText, { count: tools.length }),
     keywords: [
       "free online tools", "smart tools", "word counter", "calculators", "zakat calculator",
       "unit converter", "developer tools", "image compressor", "qr code generator",
