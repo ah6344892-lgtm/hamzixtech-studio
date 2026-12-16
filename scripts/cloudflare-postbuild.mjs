@@ -69,6 +69,26 @@ rmSync(en, { recursive: true, force: true });
 rmSync(join(out, "en.html"), { force: true });
 rmSync(join(out, "en.txt"), { force: true });
 
+// Workers/Pages static assets: a directory like out/ur/ (nested
+// locale pages) shadows its sibling out/ur.html, so /ur 404s.
+// Give every such directory an index.html copy of the sibling
+// page so /ur, /blog, /convert, /ur/blog ... all serve 200.
+let indexed = 0;
+function addIndexCopies(dir) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (!statSync(full).isDirectory()) continue;
+    const sibling = `${full}.html`;
+    const index = join(full, "index.html");
+    if (existsSync(sibling) && !existsSync(index)) {
+      cpSync(sibling, index);
+      indexed++;
+    }
+    addIndexCopies(full);
+  }
+}
+addIndexCopies(out);
+
 console.log(
-  `[cloudflare-postbuild] copied ${copied} English files to root, skipped ${skipped} existing, removed /en source tree`
+  `[cloudflare-postbuild] copied ${copied} English files to root, skipped ${skipped} existing, removed /en source tree, added ${indexed} directory index.html copies`
 );

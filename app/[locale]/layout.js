@@ -88,7 +88,9 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
   const t = getUi(locale);
 
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  // GA Measurement ID is public; fallback keeps Analytics working
+  // even if a host's build variables are not set (Cloudflare).
+  const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-P8WTMLE2L4";
   const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID;
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 

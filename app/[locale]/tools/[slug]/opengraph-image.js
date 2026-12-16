@@ -49,7 +49,9 @@ export default async function OpengraphImage({ params }) {
               fontSize: 32,
             }}
           >
-            ✦
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="#ffffff">
+              <path d="M12 1c.9 5.8 2.7 8.6 11 11-8.3 2.4-10.1 5.2-11 11-.9-5.8-2.7-8.6-11-11C9.3 9.6 11.1 6.8 12 1z" />
+            </svg>
           </div>
           <div style={{ fontSize: 34, fontWeight: 800 }}>{site.name}</div>
           {category ? (
