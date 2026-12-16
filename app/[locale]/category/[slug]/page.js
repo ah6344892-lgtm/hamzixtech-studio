@@ -79,7 +79,7 @@ export default async function CategoryPage({ params }) {
         />
       ))}
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label={t.breadcrumb}>
         <Link href={lp("/")}>{t.home}</Link>
         <span className="sep" aria-hidden="true">›</span>
         <span aria-current="page">{cat.name}</span>
@@ -103,7 +103,7 @@ export default async function CategoryPage({ params }) {
         </div>
         <div className="chips" style={{ justifyContent: "flex-start" }}>
           {otherCategories.map((c) => (
-            <Link key={c.slug} href={lp(`/category/${c.slug}`)} className="chip">
+            <Link key={c.slug} href={lp(`/category/${c.slug}`)} className="chip" data-cat={c.slug}>
               <CategoryIcon slug={c.slug} size={15} /> {localizedCategory(c, locale).name}
             </Link>
           ))}

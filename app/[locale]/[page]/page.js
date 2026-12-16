@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
 
 function Breadcrumb({ locale, t, label }) {
   return (
-    <nav className="breadcrumb" aria-label="Breadcrumb">
+    <nav className="breadcrumb" aria-label={t.breadcrumb}>
       <Link href={localePath(locale, "/")}>{t.home}</Link>
       <span className="sep" aria-hidden="true">›</span>
       <span aria-current="page">{label}</span>
@@ -241,7 +241,7 @@ export default async function StaticPage({ params }) {
       <JsonLd locale={locale} t={t} slug={page} label={label} />
       <Breadcrumb locale={locale} t={t} label={label} />
       <div className="page-hero">
-        <h1>{label}</h1>
+        <h1><span className="title-icon" aria-hidden="true"><Icon name={{ about: "compass", privacy: "lock", terms: "file", disclaimer: "help", "cookie-policy": "layers", dmca: "pen" }[page] || "file"} size={28} /></span> {label}</h1>
         <p>{content.intro}</p>
         {legal && (
           <p className="updated-note">

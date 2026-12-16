@@ -4,7 +4,7 @@
 // cookie consent, back-to-top, share buttons, contact and
 // newsletter forms. All state stays in the visitor's browser.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { locales, localeNames, localePath } from "@/lib/i18n";
@@ -19,7 +19,16 @@ export function ThemeToggle({ darkLabel, lightLabel }) {
 
   const toggle = () => {
     const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    // Briefly enable colour transitions so the theme change is a
+    // smooth cross-fade instead of a hard flash (skipped entirely
+    // for reduced-motion visitors; class removed right after).
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      root.classList.add("theme-animating");
+      setTimeout(() => root.classList.remove("theme-animating"), 480);
+    }
+    root.dataset.theme = next;
     try { localStorage.setItem("ht-theme", next); } catch {}
     setTheme(next);
   };
@@ -28,12 +37,14 @@ export function ThemeToggle({ darkLabel, lightLabel }) {
   return (
     <button
       type="button"
-      className="icon-btn"
+      className="icon-btn theme-toggle"
       onClick={toggle}
       aria-label={isDark ? lightLabel : darkLabel}
       title={isDark ? lightLabel : darkLabel}
     >
-      <Icon name={isDark ? "sun" : "moon"} size={20} />
+      <span className="theme-icon" key={isDark ? "sun" : "moon"} aria-hidden="true">
+        <Icon name={isDark ? "sun" : "moon"} size={20} />
+      </span>
     </button>
   );
 }
@@ -93,23 +104,60 @@ export function CookieConsent({ text, accept, decline, policyLabel, policyHref }
 
 export function BackToTop({ label }) {
   const [visible, setVisible] = useState(false);
+  const ringRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
-    onScroll();
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      setVisible(window.scrollY > 600);
+      if (ringRef.current) {
+        const circumference = 2 * Math.PI * 21;
+        ringRef.current.style.strokeDashoffset = String(circumference * (1 - progress));
+      }
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  if (!visible) return null;
+  const circumference = 2 * Math.PI * 21;
   return (
     <button
       type="button"
-      className="back-to-top"
+      className={`back-to-top${visible ? " visible" : ""}`}
       aria-label={label}
       title={label}
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      onClick={() => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      }}
     >
+      <svg className="back-to-top-ring" viewBox="0 0 50 50" aria-hidden="true" focusable="false">
+        <circle className="ring-track" cx="25" cy="25" r="21" />
+        <circle
+          className="ring-progress"
+          ref={ringRef}
+          cx="25"
+          cy="25"
+          r="21"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference}
+        />
+      </svg>
       <Icon name="arrowUp" size={20} />
     </button>
   );
@@ -136,7 +184,7 @@ export function ShareButtons({ url, title, labels }) {
   };
 
   return (
-    <div className="share-row" aria-label={labels.share}>
+    <div className="share-row" role="group" aria-label={labels.share}>
       <span className="share-label">{labels.share}:</span>
       {links.map((link) => (
         <a
@@ -227,23 +275,40 @@ export function ToastHost() {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    let timer;
+    let leaveTimer;
+    let removeTimer;
     const onToast = (event) => {
-      setToast(event.detail?.message || "");
-      clearTimeout(timer);
-      timer = setTimeout(() => setToast(null), 2600);
+      const message = event.detail?.message || "";
+      if (!message) return;
+      clearTimeout(leaveTimer);
+      clearTimeout(removeTimer);
+      // New id per toast so the slide-in + progress animations
+      // restart even when the same message repeats.
+      setToast({ message, id: Date.now() + Math.random(), leaving: false });
+      leaveTimer = setTimeout(
+        () => setToast((current) => (current ? { ...current, leaving: true } : current)),
+        2350
+      );
+      removeTimer = setTimeout(() => setToast(null), 2600);
     };
     window.addEventListener("ht-toast", onToast);
     return () => {
       window.removeEventListener("ht-toast", onToast);
-      clearTimeout(timer);
+      clearTimeout(leaveTimer);
+      clearTimeout(removeTimer);
     };
   }, []);
 
   if (!toast) return null;
   return (
-    <div className="toast" role="status" aria-live="polite">
-      <Icon name="check" size={16} /> {toast}
+    <div
+      key={toast.id}
+      className={`toast${toast.leaving ? " toast-leaving" : ""}`}
+      role="status"
+      aria-live="polite"
+    >
+      <Icon name="check" size={16} /> {toast.message}
+      <span className="toast-progress" aria-hidden="true" />
     </div>
   );
 }
@@ -264,7 +329,7 @@ export function HeaderSearch({ action, label, placeholder }) {
   );
 }
 
-export function MobileNav({ children, menuLabel, closeLabel }) {
+export function MobileNav({ children, menuLabel, closeLabel, navLabel }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -277,12 +342,12 @@ export function MobileNav({ children, menuLabel, closeLabel }) {
         title={open ? closeLabel : menuLabel}
         onClick={() => setOpen((value) => !value)}
       >
-        <Icon name={open ? "x" : "menu"} size={21} />
+        <span className="menu-icon" key={open ? "x" : "menu"} aria-hidden="true"><Icon name={open ? "x" : "menu"} size={21} /></span>
       </button>
       <nav
         id="main-navigation"
         className={`main-nav${open ? " open" : ""}`}
-        aria-label="Main"
+        aria-label={navLabel}
         onClick={(event) => {
           if (event.target.closest("a")) setOpen(false);
         }}
@@ -296,6 +361,8 @@ export function MobileNav({ children, menuLabel, closeLabel }) {
 
 export function MobileBottomNav({ locale = "en", labels }) {
   const pathname = usePathname() || "/";
+  const navRef = useRef(null);
+  const [indicator, setIndicator] = useState(null);
   const lp = (path) => localePath(locale, path);
   const neutral = pathname.replace(/^\/(ur|ar|fr|es)(?=\/|$)/, "") || "/";
   const items = [
@@ -305,13 +372,53 @@ export function MobileBottomNav({ locale = "en", labels }) {
     { key: "blog", icon: "book", label: labels.blog, href: lp("/blog"), active: neutral.startsWith("/blog") },
     { key: "favorites", icon: "heart", label: labels.favorites, href: `${lp("/")}#favorite-tools`, active: false },
   ];
+  // Slide a pill behind the active item. Measured from the real
+  // DOM (RTL-safe via offsetLeft); until measured, the CSS active
+  // background on the link itself is the fallback.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const measure = () => {
+      const active = nav.querySelector(".mobile-bottom-link.active");
+      if (!active) {
+        setIndicator(null);
+        return;
+      }
+      setIndicator({ x: active.offsetLeft, width: active.offsetWidth });
+    };
+    const raf = requestAnimationFrame(measure);
+    let observer;
+    if ("ResizeObserver" in window) {
+      observer = new ResizeObserver(measure);
+      observer.observe(nav);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+    };
+  }, [pathname]);
+
   return (
-    <nav className="mobile-bottom-nav" aria-label="Mobile">
+    <nav
+      ref={navRef}
+      className={`mobile-bottom-nav${indicator ? " has-indicator" : ""}`}
+      aria-label={labels.nav}
+    >
+      <span
+        className="mobile-nav-indicator"
+        aria-hidden="true"
+        style={
+          indicator
+            ? { transform: `translateX(${indicator.x}px)`, width: indicator.width, opacity: 1 }
+            : { opacity: 0 }
+        }
+      />
       {items.map((item) => (
         <Link
           key={item.key}
           href={item.href}
           className={`mobile-bottom-link${item.active ? " active" : ""}`}
+          aria-label={item.label}
           aria-current={item.active ? "page" : undefined}
         >
           <Icon name={item.icon} size={21} />

@@ -106,7 +106,7 @@ export default async function ToolPage({ params }) {
         />
       ))}
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label={t.breadcrumb}>
         <Link href={lp("/")}>{t.home}</Link>
         <span className="sep" aria-hidden="true">›</span>
         {cat && (

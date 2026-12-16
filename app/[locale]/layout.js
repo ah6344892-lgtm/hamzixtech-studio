@@ -11,6 +11,7 @@ import site from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { BackToTop, CookieConsent, MobileBottomNav, ToastHost } from "@/components/ui-client";
+import { MotionEnhancer } from "@/components/motion-client";
 import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
@@ -144,9 +145,10 @@ export default async function LocaleLayout({ children, params }) {
         <BackToTop label={t.backToTop} />
         <MobileBottomNav
           locale={locale}
-          labels={{ home: t.home, search: t.searchLabel, categories: t.categories, blog: t.blog, favorites: t.favoriteTools }}
+          labels={{ home: t.home, search: t.searchLabel, categories: t.categories, blog: t.blog, favorites: t.favoriteTools, nav: t.mobileNav }}
         />
         <ToastHost />
+        <MotionEnhancer />
       </body>
     </html>
   );

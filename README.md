@@ -1,5 +1,18 @@
 # HamzixTech Studio — 223 Free Online Tools
 
+> **UI v3 (2026-12-16, v3.2.0):** animation + visual refinement +
+> performance polish on top of UI v2 — scroll-reveal/count-up motion,
+> refined cards/sections/typography, and a much lighter tool page:
+> widget code is now split per group, so a tool page downloads only
+> its own widget group instead of all 223 widgets (tool JS chunk
+> ~580 kB → ~86 kB + one small group chunk). Below-the-fold homepage
+> sections render lazily (`content-visibility`), hero paint cost is
+> reduced, and the OG image is 55% smaller. Tools, blog guides,
+> languages, SEO, sitemap (2,345 URLs) and all URLs are unchanged.
+> To update the live site, replace the files in the GitHub
+> repository with this version — Vercel redeploys automatically and
+> every link stays the same.
+>
 > **UI v2 (2026-12-16):** full professional UI/UX redesign — premium light
 > and dark themes, per-language fonts (Inter + Plus Jakarta Sans for
 > English/French/Spanish, Noto Nastaliq Urdu for Urdu, IBM Plex Sans Arabic
@@ -109,7 +122,7 @@ Requires Node.js 18.18+.
 ## ⚙️ Customize
 
 - **Brand, tagline, email, URL:** edit `lib/site.js` (one place). 👉 Change the
-  placeholder contact email `hello@hamzixtechstudio.com` to your real email.
+  placeholder contact email `ah9596685@gmail.com` to your real email.
 - **Add a new tool (complete checklist):**
   1. Add the tool entry (slug, name, category, icon, short description,
      keywords, intro, how-to, features, FAQs) to `lib/tools.js` or a

@@ -11,15 +11,110 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { widgetsA } from "./widgets-a";
-import { widgetsB } from "./widgets-b";
-import { widgetsMedia } from "./widgets-media";
-import { widgetsVideo } from "./widgets-video";
-import { widgetsImagePdf } from "./widgets-image-pdf";
-import { widgetsExtra } from "./widgets-extra";
-import { widgetsTrending } from "./widgets-trending";
-import { widgetsGap } from "./widgets-gap";
+import dynamic from "next/dynamic";
 import { getUi } from "@/lib/i18n";
+
+/* ── Cycle 3 performance: widget groups are code-split ──────────
+   Previously every tool page shipped ALL 223 widgets (~580 kB raw
+   JS). Now each widgets-*.js file is its own chunk and a tool page
+   loads only its own group (the 28 core widgets below stay in this
+   file). next/dynamic keeps SSR on, so the widget HTML is still
+   prerendered into the static page (streamed in and swapped over
+   the skeleton by an inline script; a <noscript> style reveals
+   it when JS is off). The skeleton shows only until that swap /
+   while the group chunk downloads on client navigation. Heavy
+   libraries (ffmpeg, pdf.js, qrcode…)
+   were already dynamic-imported inside the widgets themselves. */
+const GROUP_LOADERS = {
+  a: () => import("./widgets-a").then((m) => m.widgetsA),
+  b: () => import("./widgets-b").then((m) => m.widgetsB),
+  media: () => import("./widgets-media").then((m) => m.widgetsMedia),
+  video: () => import("./widgets-video").then((m) => m.widgetsVideo),
+  imagePdf: () => import("./widgets-image-pdf").then((m) => m.widgetsImagePdf),
+  extra: () => import("./widgets-extra").then((m) => m.widgetsExtra),
+  trending: () => import("./widgets-trending").then((m) => m.widgetsTrending),
+  gap: () => import("./widgets-gap").then((m) => m.widgetsGap),
+};
+
+// slug -> widget group file (keep in sync when adding tools)
+const WIDGET_GROUP = {
+  "reverse-text": "a", "remove-extra-spaces": "a", "find-and-replace": "a", "sort-lines-alphabetically": "a",
+  "extract-emails": "a", "extract-urls": "a", "remove-punctuation": "a", "morse-code-converter": "a",
+  "text-to-binary": "a", "binary-to-text": "a", "caesar-cipher": "a", "palindrome-checker": "a",
+  "character-counter": "a", "gpa-calculator": "a", "grade-calculator": "a", "salary-calculator": "a",
+  "sales-tax-calculator": "a", "profit-margin-calculator": "a", "roi-calculator": "a", "mortgage-calculator": "a",
+  "simple-interest-calculator": "a", "date-difference-calculator": "a", "time-calculator": "a", "area-calculator": "a",
+  "fraction-calculator": "a", "quadratic-equation-solver": "a", "prime-number-checker": "a", "roman-numeral-converter": "a",
+  "number-to-words": "a", "binary-hex-converter": "a", "scientific-calculator": "a", "zakat-calculator": "a",
+  "savings-goal-calculator": "a", "inflation-calculator": "a", "stock-average-calculator": "a", "crypto-profit-calculator": "a",
+  "calorie-calculator": "a", "water-intake-calculator": "a", "ideal-weight-calculator": "a", "kg-to-lbs-converter": "a",
+  "cm-to-inches-converter": "a", "celsius-to-fahrenheit-converter": "a", "km-to-miles-converter": "a", "data-storage-converter": "a",
+  "time-unit-converter": "a",
+  "html-encoder-decoder": "b", "css-minifier": "b", "javascript-minifier": "b", "regex-tester": "b",
+  "jwt-decoder": "b", "hash-generator": "b", "timestamp-converter": "b", "json-to-csv-converter": "b",
+  "csv-to-json-converter": "b", "markdown-to-html-converter": "b", "subnet-calculator": "b", "ascii-converter": "b",
+  "cron-expression-generator": "b", "fake-data-generator": "b", "meta-tag-generator": "b", "keyword-density-checker": "b",
+  "serp-snippet-preview": "b", "robots-txt-generator": "b", "readability-checker": "b", "image-to-base64": "b",
+  "base64-to-image": "b", "image-cropper": "b", "rotate-flip-image": "b", "color-palette-generator": "b",
+  "gradient-generator": "b", "box-shadow-generator": "b", "border-radius-generator": "b", "hashtag-generator": "b",
+  "business-name-generator": "b", "username-generator": "b", "random-name-picker": "b", "dice-roller": "b",
+  "coin-flipper": "b", "random-color-generator": "b", "barcode-generator": "b", "headline-generator": "b",
+  "slogan-generator": "b",
+  "mp4-to-mp3-converter": "media", "wav-to-mp3-converter": "media", "mp3-to-wav-converter": "media", "audio-trimmer": "media",
+  "voice-recorder": "media", "mp4-to-gif-converter": "media", "image-to-pdf-converter": "media", "merge-pdf": "media",
+  "split-pdf": "media",
+  "webm-to-mp4-converter": "video", "mp4-to-webm-converter": "video", "video-converter": "video", "gif-to-mp4-converter": "video",
+  "video-trimmer": "video", "mute-video": "video", "compress-video": "video",
+  "png-to-jpg-converter": "imagePdf", "jpg-to-png-converter": "imagePdf", "webp-converter": "imagePdf", "svg-to-png-converter": "imagePdf",
+  "add-watermark-to-image": "imagePdf", "meme-generator": "imagePdf", "favicon-generator": "imagePdf", "color-picker-from-image": "imagePdf",
+  "pdf-to-text-converter": "imagePdf", "rotate-pdf": "imagePdf", "delete-pdf-pages": "imagePdf",
+  "diff-checker": "extra", "text-encrypt-decrypt": "extra", "password-strength-checker": "extra", "font-style-generator": "extra",
+  "xml-to-json-converter": "extra", "sql-formatter": "extra", "css-button-generator": "extra", "aspect-ratio-calculator": "extra",
+  "px-to-rem-converter": "extra", "attendance-calculator": "extra", "cgpa-calculator": "extra", "marks-percentage-calculator": "extra",
+  "electricity-bill-calculator": "extra", "sleep-calculator": "extra", "love-calculator": "extra", "invoice-generator": "extra",
+  "whatsapp-link-generator": "extra", "utm-builder": "extra", "youtube-thumbnail-downloader": "extra", "currency-converter": "extra",
+  "signature-generator": "extra", "certificate-generator": "extra",
+  "ai-prompt-generator": "trending", "instagram-bio-generator": "trending", "cover-letter-generator": "trending", "resume-builder": "trending",
+  "link-in-bio-generator": "trending", "marla-kanal-converter": "trending", "gold-price-calculator": "trending", "pakistan-income-tax-calculator": "trending",
+  "passport-photo-maker": "trending", "period-calculator": "trending", "pregnancy-calculator": "trending", "typing-speed-test": "trending",
+  "reaction-time-test": "trending", "sudoku-generator": "trending", "baby-name-generator": "trending", "image-upscaler": "trending",
+  "blur-image-tool": "trending", "totp-generator": "trending", "qr-menu-generator": "trending", "business-card-generator": "trending",
+  "image-to-text-ocr": "gap", "text-to-speech": "gap", "speech-to-text": "gap", "heic-to-jpg-converter": "gap",
+  "exif-viewer-remover": "gap", "image-splitter": "gap", "sign-pdf": "gap", "add-page-numbers-to-pdf": "gap",
+  "watermark-pdf": "gap", "unlock-pdf": "gap", "whois-lookup": "gap", "domain-age-checker": "gap",
+  "dns-lookup": "gap", "my-ip-address": "gap", "sitemap-generator": "gap", "schema-markup-generator": "gap",
+  "open-graph-preview": "gap", "word-unscrambler": "gap", "synonym-finder": "gap", "language-translator": "gap",
+  "leave-application-generator": "gap", "sip-calculator": "gap", "gst-calculator": "gap", "gratuity-calculator": "gap",
+  "fitrana-calculator": "gap", "macro-calculator": "gap", "protein-intake-calculator": "gap", "shoe-size-converter": "gap",
+  "cooking-converter": "gap", "time-zone-converter": "gap", "html-minifier": "gap", "xml-formatter": "gap",
+  "color-contrast-checker": "gap", "gitignore-generator": "gap", "readme-generator": "gap", "license-generator": "gap",
+  "keyboard-tester": "gap", "webcam-test": "gap", "microphone-test": "gap", "dead-pixel-test": "gap",
+  "spin-the-wheel": "gap", "wifi-qr-generator": "gap", "vcard-qr-generator": "gap", "dictionary": "gap",
+};
+
+function WidgetLoading() {
+  // The prerendered widget HTML sits in a hidden streamed div that
+  // an inline script swaps in; with JS fully disabled that script
+  // never runs, so a <noscript> style hides the skeleton and
+  // reveals the widget markup instead (visible, just not
+  // interactive — same as any no-JS visit before code-splitting).
+  return (
+    <>
+      <div className="skeleton widget-skeleton" role="status" aria-label="Loading tool" />
+      <noscript>
+        <style>{`.widget-skeleton{display:none}div[hidden][id^="S:"]{display:block!important}`}</style>
+      </noscript>
+    </>
+  );
+}
+
+const lazyWidgets = {};
+for (const [slug, group] of Object.entries(WIDGET_GROUP)) {
+  lazyWidgets[slug] = dynamic(
+    () => GROUP_LOADERS[group]().then((map) => map[slug]),
+    { loading: WidgetLoading }
+  );
+}
 
 /* ───────────────────────── shared helpers ───────────────────────── */
 
@@ -1906,14 +2001,7 @@ const WIDGETS = {
   "image-resizer": ImageResizer,
   "qr-code-generator": QrCodeGenerator,
   "random-number-generator": RandomNumberGenerator,
-  ...widgetsA,
-  ...widgetsB,
-  ...widgetsMedia,
-  ...widgetsVideo,
-  ...widgetsImagePdf,
-  ...widgetsExtra,
-  ...widgetsTrending,
-  ...widgetsGap,
+  ...lazyWidgets,
 };
 
 // Localizes the most common widget button labels (Copy, Clear,

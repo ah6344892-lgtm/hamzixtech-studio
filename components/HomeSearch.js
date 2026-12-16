@@ -71,6 +71,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
         <button
           type="button"
           className={`chip${activeCategory === "all" ? " active" : ""}`}
+          aria-pressed={activeCategory === "all"}
           onClick={() => setActiveCategory("all")}
         >
           <Icon name="sparkles" size={15} /> {labels.all}
@@ -79,7 +80,9 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
           <button
             key={c.slug}
             type="button"
+            data-cat={c.slug}
             className={`chip${activeCategory === c.slug ? " active" : ""}`}
+            aria-pressed={activeCategory === c.slug}
             onClick={() => setActiveCategory(c.slug)}
           >
             <CategoryIcon slug={c.slug} size={15} /> {c.name}
@@ -87,15 +90,16 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
         ))}
       </div>
 
+      <div className="search-results">
       {filtered.length > 0 ? (
         <>
           {mode === "tools" && (
-            <p className="hint" style={{ textAlign: "start", margin: "4px 0 12px" }}>
+            <p className="search-results-meta" role="status">
               {labels.showing.replace("{shown}", shown.length).replace("{total}", filtered.length)}
               {filtered.length > 24 ? labels.showingNote : "."}
             </p>
           )}
-          <div className="grid" style={{ textAlign: "start" }}>
+          <div className="grid search-grid">
             {shown.map((tool) => (
               <article key={tool.slug} className="tool-card">
                 {mode === "tools" && labels.addFavorite ? (
@@ -111,7 +115,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
                 ) : null}
                 <Link href={tool.href} className="tool-card-main">
                   <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
-                  <span className="badge">{categoryName(tool.category)}</span>
+                  <span className="badge" data-cat={tool.category}>{categoryName(tool.category)}</span>
                   <h3>{tool.name}</h3>
                   <p>{tool.shortDesc}</p>
                   {tool.meta ? <span className="guide-card-meta">{tool.meta}</span> : null}
@@ -126,6 +130,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
           <span className="empty-icon" aria-hidden="true"><Icon name="search" size={34} /></span>{labels.noResults.replace("{query}", query)}
         </div>
       )}
+      </div>
     </div>
   );
 }

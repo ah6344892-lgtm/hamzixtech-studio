@@ -4,6 +4,7 @@ import { categories, getTool, popularSlugs, tools, toolsByCategory } from "@/lib
 import ToolCard from "@/components/ToolCard";
 import HomeSearch from "@/components/HomeSearch";
 import { PersonalToolSections } from "@/components/personal-tools";
+import { HeroStats } from "@/components/motion-client";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
@@ -74,11 +75,18 @@ export default async function HomePage({ params }) {
       />
 
       <section className="hero">
+        <span className="hero-blob hero-blob-a" aria-hidden="true" />
+        <span className="hero-blob hero-blob-b" aria-hidden="true" />
+        <span className="hero-blob hero-blob-c" aria-hidden="true" />
         <div className="container">
-          <h1>
+          <span className="hero-badge hero-enter" style={{ "--enter-delay": "0ms" }}>
+            <Icon name="sparkles" size={15} /> {tools.length}+ {t.statFreeTools} · {t.trustNoSignup}
+          </span>
+          <h1 className="hero-enter" style={{ "--enter-delay": "80ms" }}>
             {t.heroTitleA} <span className="grad">{t.heroTitleB}</span>
           </h1>
-          <p>{fill(t.heroText, { count: tools.length })}</p>
+          <p className="hero-enter" style={{ "--enter-delay": "160ms" }}>{fill(t.heroText, { count: tools.length })}</p>
+          <div className="hero-enter" style={{ "--enter-delay": "240ms" }}>
           <HomeSearch
             tools={searchTools}
             categories={searchCategories}
@@ -98,13 +106,16 @@ export default async function HomePage({ params }) {
               favoriteRemoved: t.favoriteRemoved,
             }}
           />
-          <div className="hero-stats">
-            <span><strong>{tools.length}+</strong> {t.statFreeTools}</span>
-            <span><strong>{categories.length}</strong> {t.statCategories}</span>
-            <span><strong>{locales.length}</strong> {t.statLanguages}</span>
-            <span><strong>100%</strong> {t.statFree}</span>
           </div>
-          <div className="trust-points" aria-label={`${t.trustFree}, ${t.trustNoSignup}, ${t.trustFiles}`}>
+          <HeroStats
+            items={[
+              { value: tools.length, suffix: "+", label: t.statFreeTools },
+              { value: categories.length, label: t.statCategories },
+              { value: locales.length, label: t.statLanguages },
+              { value: 100, suffix: "%", label: t.statFree },
+            ]}
+          />
+          <div className="trust-points hero-enter" style={{ "--enter-delay": "430ms" }} aria-label={`${t.trustFree}, ${t.trustNoSignup}, ${t.trustFiles}`}>
             <span><Icon name="check" size={15} /> {t.trustFree}</span>
             <span><Icon name="check" size={15} /> {t.trustNoSignup}</span>
             <span><Icon name="lock" size={15} /> {t.trustFiles}</span>
@@ -137,7 +148,7 @@ export default async function HomePage({ params }) {
           </div>
         </section>
 
-        <section className="section" aria-labelledby="browse-categories">
+        <section className="section section-panel" aria-labelledby="browse-categories">
           <div className="section-head">
             <h2 id="browse-categories"><span className="section-icon" aria-hidden="true"><Icon name="grid" size={20} /></span> {t.categories}</h2>
           </div>
@@ -157,11 +168,11 @@ export default async function HomePage({ params }) {
           </div>
         </section>
 
-        {categories.map((category) => {
+        {categories.map((category, index) => {
           const cat = localizedCategory(category, locale);
           const categoryTools = toolsByCategory(category.slug);
           return (
-            <section key={category.slug} className="section" aria-labelledby={`cat-${category.slug}`}>
+            <section key={category.slug} data-cat={category.slug} className={`section cv-section${index % 2 === 1 ? " section-panel" : ""}`} aria-labelledby={`cat-${category.slug}`}>
               <div className="section-head">
                 <h2 id={`cat-${category.slug}`}>
                   <span className="section-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={20} /></span> {cat.name}
@@ -180,7 +191,7 @@ export default async function HomePage({ params }) {
           );
         })}
 
-        <section className="section" aria-labelledby="why-us">
+        <section className="section cv-section section-panel" aria-labelledby="why-us">
           <div className="section-head">
             <h2 id="why-us">{fill(t.whyUse, { site: site.name })}</h2>
           </div>
@@ -195,7 +206,7 @@ export default async function HomePage({ params }) {
           </div>
         </section>
 
-        <section className="section" aria-labelledby="home-faq">
+        <section className="section cv-section" aria-labelledby="home-faq">
           <div className="section-head">
             <h2 id="home-faq">{t.faqTitle}</h2>
           </div>

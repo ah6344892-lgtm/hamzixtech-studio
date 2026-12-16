@@ -15,7 +15,7 @@ export default function Header({ locale = "en" }) {
           <LogoMark />
           <span>{site.name}</span>
         </Link>
-        <MobileNav menuLabel={t.menu} closeLabel={t.closeMenu}>
+        <MobileNav menuLabel={t.menu} closeLabel={t.closeMenu} navLabel={t.mainNav}>
           <div className="nav-dropdown">
             <button type="button" className="nav-drop-btn" aria-haspopup="true">
               {t.allTools} ({tools.length}) <Icon name="chevronDown" size={16} />
@@ -33,6 +33,9 @@ export default function Header({ locale = "en" }) {
           <Link href={lp("/contact")}>{t.contact}</Link>
         </MobileNav>
         <HeaderSearch action={lp("/")} label={t.searchLabel} placeholder={t.searchLabel} />
+        <Link href={`${lp("/")}#tool-search`} className="icon-btn header-search-btn" aria-label={t.searchLabel} title={t.searchLabel}>
+          <Icon name="search" size={19} />
+        </Link>
         <div className="header-actions">
           <LanguageSwitcher locale={locale} label={t.language} />
           <ThemeToggle darkLabel={t.darkMode} lightLabel={t.lightMode} />

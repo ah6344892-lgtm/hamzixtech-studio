@@ -22,7 +22,7 @@ export default function ToolCard({ tool, locale = "en", showCategory = false }) 
       <Link href={localePath(locale, `/tools/${tool.slug}`)} className="tool-card-main">
         <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
         {showCategory && category ? (
-          <span className="badge">{localizedCategory(category, locale).name}</span>
+          <span className="badge" data-cat={tool.category}>{localizedCategory(category, locale).name}</span>
         ) : null}
         <h3>{local.name}</h3>
         <p>{local.desc}</p>

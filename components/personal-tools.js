@@ -3,7 +3,7 @@
 // Favorites + recently used tools, stored only in the visitor's
 // browser (localStorage). No account, no tracking, no server.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CategoryIcon, Icon } from "./icons";
 
@@ -33,6 +33,10 @@ export function showToast(message) {
 
 export function FavoriteButton({ slug, labels }) {
   const [favorite, setFavorite] = useState(false);
+  const [popping, setPopping] = useState(false);
+  const popTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(popTimer.current), []);
 
   useEffect(() => {
     const sync = () => setFavorite(readList(FAVORITES_KEY).includes(slug));
@@ -50,6 +54,11 @@ export function FavoriteButton({ slug, labels }) {
     const next = favorite ? current.filter((x) => x !== slug) : [slug, ...current];
     writeList(FAVORITES_KEY, next);
     setFavorite(!favorite);
+    // Heart pop micro-interaction (CSS animation, reduced-motion safe).
+    setPopping(false);
+    requestAnimationFrame(() => setPopping(true));
+    clearTimeout(popTimer.current);
+    popTimer.current = setTimeout(() => setPopping(false), 500);
     window.dispatchEvent(new Event("ht-favorites-changed"));
     showToast(favorite ? labels.removed : labels.saved);
   };
@@ -57,7 +66,7 @@ export function FavoriteButton({ slug, labels }) {
   return (
     <button
       type="button"
-      className={`favorite-btn${favorite ? " active" : ""}`}
+      className={`favorite-btn${favorite ? " active" : ""}${popping ? " pop" : ""}`}
       onClick={toggle}
       aria-pressed={favorite}
       aria-label={favorite ? labels.remove : labels.add}

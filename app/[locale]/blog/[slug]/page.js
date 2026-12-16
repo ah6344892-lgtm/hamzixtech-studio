@@ -4,6 +4,7 @@ import site from "@/lib/site";
 import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
 import { ShareButtons } from "@/components/ui-client";
+import { TocScrollSpy } from "@/components/motion-client";
 import {
   formatGuideDate,
   getGuideData,
@@ -142,7 +143,7 @@ export default async function GuidePage({ params }) {
         />
       ))}
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label={t.breadcrumb}>
         <Link href={lp("/")}>{t.home}</Link>
         <span className="sep" aria-hidden="true">›</span>
         <Link href={lp("/blog")}>{t.blog}</Link>
@@ -247,6 +248,7 @@ export default async function GuidePage({ params }) {
         <aside>
           <div className="side-card toc-card">
             <h3><Icon name="list" size={17} /> {t.toc}</h3>
+            <TocScrollSpy />
             <ol>
               {tocItems.map(([id, label]) => (
                 <li key={id}>

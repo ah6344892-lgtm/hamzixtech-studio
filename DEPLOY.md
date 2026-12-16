@@ -1,5 +1,16 @@
 # HamzixTech Studio — FREE Deploy Guide (Roman Urdu)
 
+> **UI v3 update (v3.2.0):** website ab aur zyada smooth aur tez hai —
+> animations (scroll par cards ka ana, numbers ka count hona), design ki
+> mazeed safai, aur speed ki bari behtari: pehle har tool page saare 223
+> tools ka code load karta tha, ab sirf usi tool ka hissa load hota hai,
+> is liye pages mobile par jaldi khulenge. Tools, pages, languages aur
+> saare links bilkul waisay hi hain — kuch nahi toota, SEO bhi waisa hi
+> hai. Live website update karne ke liye bas GitHub repository mein
+> purani files is nayi version ki files se replace kar dein — Vercel
+> khud-ba-khud dobara deploy kar dega, link bhi wahi rahega:
+> https://hamzixtech-studio.vercel.app
+>
 > **UI v2 update:** website ka design full professional kar diya hai — dono
 > themes (dark/light) premium hain, har language ka apna font hai (Urdu ke
 > liye Noto Nastaliq Urdu), emoji ki jagah professional SVG icons hain, aur
@@ -90,7 +101,7 @@ Na domain khareedna hai, na hosting, na koi API key. Total time: **10–15 minut
 
 ## Step 5 — Contact email badlen (1 minute)
 
-Website par abhi placeholder email hai: `hello@hamzixtechstudio.com`
+Website par abhi placeholder email hai: `ah9596685@gmail.com`
 
 1. GitHub par `lib/site.js` kholen → pencil (edit) icon dabayen.
 2. `email:` wali line mein apna asal email likhen → **Commit changes**.

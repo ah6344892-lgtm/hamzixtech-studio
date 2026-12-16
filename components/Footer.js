@@ -42,7 +42,7 @@ export default function Footer({ locale = "en" }) {
           />
         </div>
 
-        <nav aria-label={t.categories}>
+        <nav className="footer-col-cats" aria-label={t.categories}>
           <h4>{t.categories}</h4>
           <ul>
             {categories.map((c) => (
@@ -55,7 +55,7 @@ export default function Footer({ locale = "en" }) {
           </ul>
         </nav>
 
-        <nav aria-label={t.popularTools}>
+        <nav className="footer-col-popular" aria-label={t.popularTools}>
           <h4>{t.popularTools}</h4>
           <ul>
             {popular.map((tool) => (
@@ -66,7 +66,7 @@ export default function Footer({ locale = "en" }) {
           </ul>
         </nav>
 
-        <nav aria-label={t.company}>
+        <nav className="footer-col-company" aria-label={t.company}>
           <h4>{t.company}</h4>
           <ul>
             {companyLinks.map(([slug, label]) => (
@@ -78,7 +78,7 @@ export default function Footer({ locale = "en" }) {
           </ul>
         </nav>
 
-        <nav aria-label={t.languages}>
+        <nav className="footer-col-langs" aria-label={t.languages}>
           <h4>{t.languages}</h4>
           <ul>
             {locales.map((code) => (
