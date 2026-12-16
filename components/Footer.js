@@ -22,6 +22,19 @@ export default function Footer({ locale = "en" }) {
     ["cookie-policy", t.pages["cookie-policy"]],
     ["dmca", t.pages.dmca],
     ["sitemap-page", t.pages["sitemap-page"]],
+    ["hire-us", t.pages["hire-us"]],
+    ["advertise", t.pages.advertise],
+    ["roadmap", t.pages.roadmap],
+    ["status", t.pages.status],
+    ["brand", t.pages.brand],
+    ["glossary", t.pages.glossary],
+    ["security", t.pages.security],
+    ["comparison", t.pages.comparison],
+    ["accessibility", t.pages.accessibility],
+    ["student-tools", t.pages["student-tools"]],
+    ["youtuber-tools", t.pages["youtuber-tools"]],
+    ["business-tools", t.pages["business-tools"]],
+    ["pakistan-tools", t.pages["pakistan-tools"]],
   ];
   return (
     <footer className="site-footer">

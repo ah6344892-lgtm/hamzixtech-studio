@@ -10,7 +10,7 @@ const fontClasses = [inter.variable, jakarta.variable, nastaliq.variable, plexAr
 import site from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { AccessibilityToolbar, BackToTop, CommandPalette, CookieConsent, MobileBottomNav, PwaRegister, ToastHost } from "@/components/ui-client";
+import { AccessibilityToolbar, BackToTop, CommandPalette, CookieConsent, MobileBottomNav, PwaRegister, ToastHost, WhatsAppFloat } from "@/components/ui-client";
 import { MotionEnhancer } from "@/components/motion-client";
 import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
 import { notFound } from "next/navigation";
@@ -48,11 +48,23 @@ export async function generateMetadata({ params }) {
     icons: {
       icon: [
         { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+        { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
         { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       ],
       apple: "/icons/apple-touch-icon.png",
     },
     manifest: "/manifest.webmanifest",
+    verification: {
+      ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+        ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+        : {}),
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+        ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+        : {}),
+    },
   };
 }
 
@@ -76,6 +88,7 @@ export default async function LocaleLayout({ children, params }) {
 
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID;
+  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
 
   const jsonLd = [
     {
@@ -98,6 +111,22 @@ export default async function LocaleLayout({ children, params }) {
       url: site.url,
       logo: `${site.url}/icons/icon-512.png`,
       email: site.email,
+      telephone: "+92-317-6815009",
+      address: { "@type": "PostalAddress", addressLocality: "Taunsa", addressCountry: "PK" },
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: site.email, telephone: "+92-317-6815009", availableLanguage: ["en", "ur"] },
+      sameAs: ["https://www.facebook.com/122119108139481485"],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: "HamzixTech",
+      description: "Software company in Taunsa, Pakistan: web development, AI and custom software (React, Laravel, full-stack).",
+      url: site.url,
+      logo: `${site.url}/icons/icon-512.png`,
+      email: site.email,
+      telephone: "+92-317-6815009",
+      address: { "@type": "PostalAddress", addressLocality: "Taunsa", addressCountry: "PK" },
+      sameAs: ["https://www.facebook.com/122119108139481485"],
     },
   ];
 
@@ -112,15 +141,29 @@ export default async function LocaleLayout({ children, params }) {
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
         <noscript><style>{`[data-aos]{opacity:1!important;transform:none!important}`}</style></noscript>
         <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog & Guides`} href="/feed.xml" />
+        {(gaId || adsenseId) ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}try{var c=localStorage.getItem("ht-cookie-choice");var g=c==="accepted"?"granted":"denied";gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,wait_for_update:500});}catch(e){gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});}`,
+            }}
+          />
+        ) : null}
         {gaId ? (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
             <script
               dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}',{anonymize_ip:true});`,
               }}
             />
           </>
+        ) : null}
+        {clarityId ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{if(localStorage.getItem("ht-cookie-choice")==="accepted"){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${clarityId}");}}catch(e){}`,
+            }}
+          />
         ) : null}
         {adsenseId ? (
           <script
@@ -158,6 +201,7 @@ export default async function LocaleLayout({ children, params }) {
         <PwaRegister />
         <AccessibilityToolbar labels={{ accessibility: t.accessibility, fontSize: t.fontSize, highContrast: t.highContrast }} />
         <CommandPalette locale={locale} labels={{ placeholder: t.commandPalette, hint: t.paletteHint, recent: t.recentTools, noResults: t.noResults, label: t.searchLabel }} />
+        <WhatsAppFloat label={t.whatsapp} />
         <MotionEnhancer />
       </body>
     </html>

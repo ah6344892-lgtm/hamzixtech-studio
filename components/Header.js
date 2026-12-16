@@ -2,7 +2,7 @@ import Link from "next/link";
 import site from "@/lib/site";
 import { categories, tools } from "@/lib/tools";
 import { getUi, localePath, localizedCategory } from "@/lib/i18n";
-import { HeaderSearch, LanguageSwitcher, MobileNav, PaletteButton, ThemeToggle } from "./ui-client";
+import { HeaderSearch, LanguageSwitcher, MobileLanguageList, MobileNav, PaletteButton, ThemeToggle } from "./ui-client";
 import { CategoryIcon, Icon, LogoMark } from "./icons";
 
 export default function Header({ locale = "en" }) {
@@ -31,10 +31,8 @@ export default function Header({ locale = "en" }) {
           <Link href={lp("/blog")}>{t.blog}</Link>
           <Link href={lp("/about")}>{t.about}</Link>
           <Link href={lp("/contact")}>{t.contact}</Link>
-          <div className="mobile-lang-row">
-            <span>{t.language}</span>
-            <LanguageSwitcher locale={locale} label={t.language} />
-          </div>
+          <Link href={lp("/hire-us")}>{t.pages["hire-us"] || "Hire Us"}</Link>
+          <MobileLanguageList locale={locale} label={t.language} />
         </MobileNav>
         <HeaderSearch action={lp("/")} label={t.searchLabel} placeholder={t.searchLabel} locale={locale} />
 <PaletteButton label={t.searchLabel} />

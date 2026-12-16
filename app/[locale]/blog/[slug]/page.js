@@ -17,19 +17,28 @@ import {
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
+import { articles, getArticle } from "@/lib/articles";
 
 // One complete guide page per tool, in every language:
 // /blog/<tool-slug>-guide, /ur/blog/<tool-slug>-guide, …
 export function generateStaticParams() {
-  return locales.flatMap((locale) =>
-    tools.map((tool) => ({ locale, slug: guideSlugFor(tool.slug) }))
-  );
+  return [
+    ...locales.flatMap((locale) =>
+      tools.map((tool) => ({ locale, slug: guideSlugFor(tool.slug) }))
+    ),
+    // Original articles are English-only (no duplicate translations).
+    ...articles.map((a) => ({ locale: "en", slug: a.slug })),
+  ];
 }
 
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
+  const article = getArticle(slug);
+  if (article) {
+    return pageMetadata({ locale: "en", path: `/blog/${slug}`, title: article.title, description: article.desc, type: "article" });
+  }
   const tool = getTool(toolSlugFromGuide(slug) || "");
   if (!tool) return {};
   const t = getUi(locale);
@@ -48,6 +57,65 @@ export async function generateMetadata({ params }) {
 
 export default async function GuidePage({ params }) {
   const { locale, slug } = await params;
+  const article = getArticle(slug);
+  if (article) {
+    if (locale !== "en") notFound();
+    const t = getUi("en");
+    const url = absoluteUrl("en", `/blog/${slug}`);
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: article.desc,
+      url,
+      inLanguage: "en",
+      datePublished: article.date,
+      dateModified: article.date,
+      author: { "@type": "Organization", name: site.name, url: site.url },
+      publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/icons/icon-512.png` } },
+      image: `${site.url}/og-image.png`,
+      mainEntityOfPage: url,
+    };
+    return (
+      <div className="container">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <nav className="breadcrumb" aria-label={t.breadcrumb}>
+          <Link href="/">{t.home}</Link>
+          <span className="sep" aria-hidden="true">›</span>
+          <Link href="/blog">{t.blog}</Link>
+          <span className="sep" aria-hidden="true">›</span>
+          <span aria-current="page">{article.title}</span>
+        </nav>
+        <div className="page-hero">
+          <h1>{article.title}</h1>
+          <div className="guide-meta">
+            <span><Icon name="pen" size={15} /> {fill(t.byAuthor, { author: site.name })}</span>
+            <span><Icon name="calendar" size={15} /> {formatGuideDate(article.date, "en")}</span>
+            <span><Icon name="clock" size={15} /> {fill(t.minRead, { min: article.reading })}</span>
+          </div>
+          <ShareButtons url={url} title={`${article.title} | ${site.name}`} labels={{ share: t.share, copyLink: t.copyLink, copied: t.copied }} />
+        </div>
+        <div className="prose">
+          <p>{article.desc}</p>
+          {article.sections.map((section) => (
+            <section key={section.h}>
+              <h2>{section.h}</h2>
+              {(section.body || []).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+              {section.list && <ul>{section.list.map((item) => <li key={item.slice(0, 40)}>{item}</li>)}</ul>}
+            </section>
+          ))}
+        </div>
+        <section className="content-block" aria-labelledby="article-tools">
+          <h2 id="article-tools">{t.youMayLike}</h2>
+          <div className="grid">
+            {article.tools.map(getTool).filter(Boolean).map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} locale="en" showCategory />
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
   const tool = getTool(toolSlugFromGuide(slug) || "");
   if (!tool) notFound();
 

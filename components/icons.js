@@ -86,13 +86,35 @@ export function CategoryIcon({ slug, size = 22 }) {
   return <Icon name={categoryIcons[slug] || "sparkles"} size={size} />;
 }
 
+// Gear Spark logo (boss-chosen, no letter H). Theme-aware: the
+// gear gradient works on light and dark; the centre disc follows
+// the surface colour via CSS (.logo-center in globals.css), and
+// the wordmark next to it uses var(--text).
 export function LogoMark({ size = 38 }) {
   return (
-    <span className="logo-mark" aria-hidden="true" style={{ width: size, height: size }}>
-      <svg width={size * 0.58} height={size * 0.58} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2.5l2.1 5.4 5.4 2.1-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-2.1L12 2.5z" fill="#fff" />
-        <path d="M18.5 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z" fill="#fff" opacity="0.85" />
-      </svg>
-    </span>
+    <svg
+      className="logo-mark-svg"
+      width={size}
+      height={size}
+      viewBox="0 0 512 512"
+      aria-hidden="true"
+      focusable="false"
+      style={{ width: size, height: size, flex: "none" }}
+    >
+      <defs>
+        <linearGradient id="ht-gear" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#312e81" />
+          <stop offset=".45" stopColor="#4f46e5" />
+          <stop offset="1" stopColor="#06b6d4" />
+        </linearGradient>
+        <linearGradient id="ht-spark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#67e8f9" />
+          <stop offset="1" stopColor="#0891b2" />
+        </linearGradient>
+      </defs>
+      <path d="M444.0 256.0 L443.2 273.7 L480.8 294.0 L472.1 328.7 L429.3 328.9 L418.8 350.0 L409.2 364.9 L431.7 401.3 L406.8 427.0 L369.7 405.7 L350.0 418.8 L334.3 426.9 L335.5 469.7 L301.1 479.5 L279.6 442.5 L256.0 444.0 L238.3 443.2 L218.0 480.8 L183.3 472.1 L183.1 429.3 L162.0 418.8 L147.1 409.2 L110.7 431.7 L85.0 406.8 L106.3 369.7 L93.2 350.0 L85.1 334.3 L42.3 335.5 L32.5 301.1 L69.5 279.6 L68.0 256.0 L68.8 238.3 L31.2 218.0 L39.9 183.3 L82.7 183.1 L93.2 162.0 L102.8 147.1 L80.3 110.7 L105.2 85.0 L142.3 106.3 L162.0 93.2 L177.7 85.1 L176.5 42.3 L210.9 32.5 L232.4 69.5 L256.0 68.0 L273.7 68.8 L294.0 31.2 L328.7 39.9 L328.9 82.7 L350.0 93.2 L364.9 102.8 L401.3 80.3 L427.0 105.2 L405.7 142.3 L418.8 162.0 L426.9 177.7 L469.7 176.5 L479.5 210.9 L442.5 232.4 Z" fill="url(#ht-gear)" />
+      <circle className="logo-center" cx="256" cy="256" r="132" />
+      <path d="M256 162c10 52 42 84 94 94-52 10-84 42-94 94-10-52-42-84-94-94 52-10 84-42 94-94z" fill="url(#ht-spark)" />
+    </svg>
   );
 }

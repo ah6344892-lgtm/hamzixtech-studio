@@ -1,0 +1,5 @@
+# HamzixTech Studio ads.txt
+# After AdSense approval, replace this comment with your line, e.g.:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# Note: sellers.json is maintained by Google for AdSense publishers;
+# no separate sellers.json file is required from this site.

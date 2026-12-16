@@ -3,6 +3,7 @@ import { categories, tools } from "@/lib/tools";
 import { locales, localePath, alternatesFor } from "@/lib/i18n";
 import { guideSlugFor, GUIDE_UPDATED } from "@/lib/guides";
 import { staticSlugs } from "@/lib/pages-content";
+import { articles } from "@/lib/articles";
 
 // /sitemap.xml with every page in every language (en/ur/ar/fr/es),
 // each with hreflang alternates — so Google can index every tool,
@@ -30,6 +31,12 @@ export default function sitemap() {
     ...categories.flatMap((c) => entriesFor(`/category/${c.slug}`, 0.8)),
     ...tools.flatMap((tool) => entriesFor(`/tools/${tool.slug}`, 0.9)),
     ...tools.flatMap((tool) => entriesFor(`/blog/${guideSlugFor(tool.slug)}`, 0.85)),
+    ...articles.map((a) => ({
+      url: `${site.url}/blog/${a.slug}`,
+      lastModified: new Date(`${a.date}T00:00:00Z`),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    })),
     ...staticSlugs.flatMap((slug) =>
       entriesFor(`/${slug}`, slug === "contact" || slug === "about" ? 0.5 : 0.35, "monthly")
     ),

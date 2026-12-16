@@ -1,5 +1,18 @@
-# HamzixTech Studio — 410 Free Online Tools
+# HamzixTech Studio — 461 Free Online Tools
 
+> **v6 Final Upgrade (2026-12-16, v6.0.0):** 51 essential new tools
+> (461 total): Image Enhancer, Photo Editor, PDF Compressor/Annotator,
+> Word/PDF converters, media tools, caption/email/story generators,
+> SEO checkers, JWT encoder, Pakistan calculators, zakat/inheritance,
+> Urdu OCR and Roman Urdu converter. New Gear Spark logo (theme-aware
+> SVG), mobile menu language list, security hardening (enforced CSP,
+> HSTS, updated Next/React, honeypots, consent mode, security.txt),
+> Search Console + AdSense readiness (image sitemap, verification env
+> vars, ads.txt, CLS-safe ad slots), original blog articles,
+> collections (Student/YouTuber/Business/Pakistan), Hire Us/Advertise/
+> Roadmap/Status/Brand/Glossary/Security pages, star ratings and
+> typo-tolerant search. Still zero cost: no paid APIs or keys.
+>
 > **v5 Master Upgrade (2026-12-16, v5.0.0):** 187 genuinely new tools
 > added after a full duplicate audit (410 total, zero duplicates):
 > developer utilities (JSON Schema/TypeScript/GraphQL/YAML/TOML/CSS
@@ -41,7 +54,7 @@
 > GitHub repository with this version — Vercel redeploys automatically.
 
 An all-in-one, multilingual tools website built with **Next.js (JavaScript)**.
-Every one of the **410 tools** has its own SEO page (`/tools/<slug>`) and its own
+Every one of the **461 tools** has its own SEO page (`/tools/<slug>`) and its own
 complete blog guide (`/blog/<tool-slug>-guide`), in **6 languages**: English
 (root URLs), Urdu (`/ur`, RTL), Arabic (`/ar`, RTL), French (`/fr`) and Spanish
 (`/es`). Each page has unique metadata, canonical + hreflang alternates,
@@ -71,7 +84,7 @@ rank every tool, guide, category and static page separately.
 
 ## ✨ What's inside
 
-**410 tools · 410 guides · 12 categories · 6 languages · dark + light mode**
+**461 tools · 461 guides · 12 categories · 6 languages · dark + light mode**
 
 | Category | Examples |
 |---|---|
@@ -160,7 +173,7 @@ Requires Node.js 18.18+.
 
 ## 📈 SEO expectations (honest)
 
-The site is SEO-ready: 410 tool pages + 410 complete guides × 6 languages,
+The site is SEO-ready: 461 tool pages + 461 complete guides × 6 languages,
 unique titles/descriptions, structured data, internal linking, hreflang,
 sitemap and fast static pages. Multilingual pages and guides help a lot, but
 **ranking still takes time** — typically weeks to months, and no one can
@@ -188,7 +201,7 @@ components/              Header, Footer, search, cards, personal tools,
                          UI client pieces and all tool widgets
 lib/
   site.js                Brand settings (edit here)
-  tools.js + tools-data-*.js   Categories + 410 tools database
+  tools.js + tools-data-*.js   Categories + 461 tools database
   guides.js + guides-data-*.js Blog guide content per tool
   i18n.js                UI dictionary, categories, locale helpers
   i18n-tools-*.js        Tool name/description translations (ur/ar/fr/es)

@@ -3,37 +3,67 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
-    // Security headers. CSP runs in report-only mode first: the
-    // site legitimately loads AOS/FFmpeg/Tesseract from CDNs and
-    // calls a few free public APIs, so an enforcing CSP could
-    // break tools until it has been observed in production.
-    const cspReportOnly = [
+    // Security headers (v6 hardening). CSP is ENFORCED with an
+    // allowlist covering everything the site legitimately uses:
+    // AOS + Tesseract + FFmpeg core from jsDelivr (pinned versions),
+    // Google Analytics/AdSense (only load when the owner sets the
+    // env IDs), free public APIs over HTTPS (prayer times, DNS,
+    // currency), blob/data for in-browser file processing, and
+    // wasm ('unsafe-eval' is required by FFmpeg/Tesseract wasm).
+    const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://pagead2.googlesyndication.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com",
       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob:",
       "connect-src 'self' https: blob: data:",
       "worker-src 'self' blob:",
       "font-src 'self' data:",
-      "frame-ancestors 'self'",
+      "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://pagead2.googlesyndication.com",
+      "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self' mailto:",
+      "upgrade-insecure-requests",
     ].join("; ");
+    const base = [
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value:
+          "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()",
+      },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+      { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+    ];
     return [
       {
+        // Embed widgets may be framed by other sites (that is
+        // their purpose); everything else is frame-protected.
         source: "/(.*)",
         headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          ...base,
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          {
-            key: "Permissions-Policy",
-            value:
-              "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
-          },
-          { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
+          { key: "Content-Security-Policy", value: `${csp}; frame-ancestors 'self'` },
         ],
+      },
+      {
+        source: "/embed/(.*)",
+        headers: [{ key: "Content-Security-Policy", value: `${csp}; frame-ancestors *` }],
+      },
+      {
+        source: "/(ur|ar|fr|es|roman-urdu)/embed/(.*)",
+        headers: [{ key: "Content-Security-Policy", value: `${csp}; frame-ancestors *` }],
+      },
+      {
+        // Long-cache static assets (icons, workers, images).
+        source: "/icons/(.*)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/(favicon.svg|logo.svg|og-image.png|pdf.worker.min.mjs|gif.worker.js)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },
     ];
   },

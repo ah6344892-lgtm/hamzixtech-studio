@@ -33,13 +33,29 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools" }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    // Typo tolerance: a query word matches if it appears directly,
+    // or a haystack word is within edit distance 1 (2 for long
+    // words) — so "calcuator" and "imge" still find tools.
+    const editDistance = (a, b) => {
+      if (Math.abs(a.length - b.length) > 2) return 99;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++)
+        for (let j = 1; j <= b.length; j++)
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return dp[a.length][b.length];
+    };
     return tools.filter((tool) => {
       if (activeCategory !== "all" && tool.category !== activeCategory) return false;
       if (!q) return true;
       const haystack = [tool.name, tool.shortDesc, tool.enName || "", Array.isArray(tool.keywords) ? tool.keywords.join(" ") : tool.keywords || ""]
         .join(" ")
         .toLowerCase();
-      return q.split(/\s+/).every((word) => haystack.includes(word));
+      const hayWords = haystack.split(/[^a-z0-9]+/).filter(Boolean);
+      return q.split(/\s+/).every((word) =>
+        haystack.includes(word) ||
+        (word.length >= 4 && hayWords.some((hw) => editDistance(word, hw) <= (word.length > 7 ? 2 : 1)))
+      );
     });
   }, [tools, query, activeCategory]);
 

@@ -485,9 +485,12 @@ function CsvToJsonConverter() {
 
 function mdInline(s) {
   // Input is already HTML-escaped; only our own tags are inserted.
+  // URLs are protocol-whitelisted so javascript:/data: links in
+  // user Markdown can never become clickable XSS in the preview.
+  const safeUrl = (u) => /^(https?:\/\/|mailto:|\/|#)/i.test(u) ? u : "#";
   return s
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" />')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) => `<img src="${safeUrl(src)}" alt="${alt}" />`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, href) => `<a href="${safeUrl(href)}" rel="noopener noreferrer">${text}</a>`)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/__([^_]+)__/g, "<strong>$1</strong>")

@@ -8,6 +8,8 @@ import { HeroStats } from "@/components/motion-client";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
+import { AdSlot } from "@/components/ui-client";
+import { collections } from "@/lib/collections";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -42,6 +44,7 @@ export default async function HomePage({ params }) {
     };
   });
   const popularTools = popularSlugs.map(getTool).filter(Boolean);
+  const trendingTools = ["image-enhancer","pdf-compressor","caption-generator","resume-builder","quote-calculator","advanced-zakat-calculator","photo-editor","subtitle-generator"].map(getTool).filter(Boolean);
   const searchCategories = categories.map((c) => ({
     slug: c.slug,
     icon: c.icon,
@@ -145,6 +148,34 @@ export default async function HomePage({ params }) {
             ))}
           </div>
         </section>
+
+        <section className="section" aria-labelledby="trending-tools">
+          <div className="section-head" data-aos="fade-up">
+            <h2 id="trending-tools"><span className="section-icon" aria-hidden="true"><Icon name="zap" size={20} /></span> {t.trendingTools}</h2>
+          </div>
+          <div className="grid">
+            {trendingTools.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} locale={locale} showCategory />
+            ))}
+          </div>
+        </section>
+
+        <section className="section" aria-labelledby="collections">
+          <div className="section-head" data-aos="fade-up">
+            <h2 id="collections"><span className="section-icon" aria-hidden="true"><Icon name="layers" size={20} /></span> {t.collections}</h2>
+          </div>
+          <div className="collection-grid">
+            {collections.map((c) => (
+              <Link key={c.slug} href={lp(`/${c.slug}`)} className="category-card">
+                <h3>{t.pages[c.slug] || c.name}</h3>
+                <p>{c.tagline}</p>
+                <span className="category-count">{fill(t.toolsCount, { count: c.tools.length })}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <AdSlot slot="homepage" />
 
         <section className="section section-panel" aria-labelledby="browse-categories">
           <div className="section-head" data-aos="fade-up">

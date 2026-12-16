@@ -73,6 +73,35 @@ export function LanguageSwitcher({ locale, label }) {
   );
 }
 
+// Mobile menu language list: every language as a big tappable
+// row (48px), current language highlighted. Replaces the cramped
+// select inside the mobile menu (boss-reported issue).
+export function MobileLanguageList({ locale, label }) {
+  const pathname = usePathname() || "/";
+  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
+  return (
+    <div className="mobile-lang-block">
+      <span className="mobile-lang-title"><Icon name="globe" size={17} /> {label}</span>
+      <div className="mobile-lang-grid" role="list">
+        {locales.map((code) => (
+          <Link
+            key={code}
+            role="listitem"
+            href={localePath(code, neutral)}
+            hrefLang={code}
+            className={`mobile-lang-item${code === locale ? " active" : ""}`}
+            aria-current={code === locale ? "true" : undefined}
+            onClick={() => { try { localStorage.setItem("ht-lang", code); } catch {} }}
+          >
+            <span>{localeNames[code]}</span>
+            {code === locale ? <Icon name="check" size={17} /> : null}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function CookieConsent({ text, accept, decline, policyLabel, policyHref }) {
   const [visible, setVisible] = useState(false);
 
@@ -84,6 +113,18 @@ export function CookieConsent({ text, accept, decline, policyLabel, policyHref }
 
   const choose = (value) => {
     try { localStorage.setItem("ht-cookie-choice", value); } catch {}
+    // Google Consent Mode v2: tell gtag/AdSense the choice.
+    try {
+      if (typeof window.gtag === "function") {
+        const granted = value === "accepted" ? "granted" : "denied";
+        window.gtag("consent", "update", {
+          ad_storage: granted,
+          ad_user_data: granted,
+          ad_personalization: granted,
+          analytics_storage: granted,
+        });
+      }
+    } catch {}
     setVisible(false);
   };
 
@@ -206,11 +247,12 @@ export function ShareButtons({ url, title, labels }) {
 }
 
 export function ContactForm({ email, labels }) {
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const submit = (e) => {
     e.preventDefault();
+    if (form.website) return; // honeypot: bots fill hidden fields
     const subject = encodeURIComponent(form.subject || "HamzixTech Studio message");
     const body = encodeURIComponent(
       `${form.message}\n\n— ${form.name}${form.email ? ` (${form.email})` : ""}`
@@ -238,6 +280,10 @@ export function ContactForm({ email, labels }) {
         <label className="field-label" htmlFor="cf-message">{labels.message}</label>
         <textarea id="cf-message" value={form.message} onChange={set("message")} required />
       </div>
+      <div className="hp-field" aria-hidden="true">
+        <label htmlFor="cf-website">Website</label>
+        <input id="cf-website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
+      </div>
       <div className="btn-row">
         <button type="submit" className="btn"><Icon name="mail" size={17} /> {labels.sendMessage}</button>
       </div>
@@ -247,8 +293,10 @@ export function ContactForm({ email, labels }) {
 
 export function NewsletterForm({ email, labels }) {
   const [value, setValue] = useState("");
+  const [trap, setTrap] = useState("");
   const submit = (e) => {
     e.preventDefault();
+    if (trap) return; // honeypot
     const subject = encodeURIComponent("Subscribe me to HamzixTech Studio updates");
     const body = encodeURIComponent(`Please subscribe ${value} to new tool and guide updates.`);
     window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
@@ -265,6 +313,9 @@ export function NewsletterForm({ email, labels }) {
         placeholder={labels.emailPlaceholder}
         autoComplete="email"
       />
+      <span className="hp-field" aria-hidden="true">
+        <input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+      </span>
       <button type="submit" className="btn small">{labels.subscribe}</button>
     </form>
   );
@@ -621,12 +672,39 @@ export function CommandPalette({ locale = "en", labels }) {
 
 /* ── PWA: service worker registration + install prompt ─────── */
 export function PwaRegister() {
+  const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
+    if (!("serviceWorker" in navigator)) return;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      refreshing = true;
+    });
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((reg) => {
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              setUpdateReady(true);
+            }
+          });
+        });
+      })
+      .catch(() => {});
   }, []);
-  return null;
+  if (!updateReady) return null;
+  return (
+    <div className="cookie-banner" role="status">
+      <p>A new version of HamzixTech Studio is available.</p>
+      <div className="btn-row">
+        <button type="button" className="btn small" onClick={() => window.location.reload()}>Refresh</button>
+        <button type="button" className="btn secondary small" onClick={() => setUpdateReady(false)}>Later</button>
+      </div>
+    </div>
+  );
 }
 
 export function InstallButton({ label }) {
@@ -730,5 +808,100 @@ export function EmbedCodeBox({ slug, label }) {
         </button>
       </div>
     </div>
+  );
+}
+
+// ── v6: AdSense slot (CLS-safe, env-gated) ────────────────────
+// Renders NOTHING unless NEXT_PUBLIC_ADSENSE_ID is set, so layout
+// never shifts for visitors before approval. When enabled, the
+// reserved min-height prevents content jumping while ads load.
+// Placed away from tool buttons to avoid invalid clicks.
+export function AdSlot({ slot = "auto", label = "Advertisement" }) {
+  const client = process.env.NEXT_PUBLIC_ADSENSE_ID;
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!client) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {}
+  }, [client]);
+  if (!client) return null;
+  return (
+    <div className="ad-slot" aria-label={label}>
+      <span className="ad-slot-label">{label}</span>
+      <ins
+        ref={ref}
+        className="adsbygoogle"
+        style={{ display: "block", minHeight: 100 }}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
+  );
+}
+
+// ── v6: local star rating + helpful feedback ──────────────────
+export function ToolRating({ slug, labels }) {
+  const [rating, setRating] = useState(0);
+  const [hover, setHover] = useState(0);
+  const [helpful, setHelpful] = useState(null);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`ht-rating-${slug}`) || "null");
+      if (saved) { setRating(saved.rating || 0); setHelpful(saved.helpful ?? null); }
+    } catch {}
+  }, [slug]);
+  const save = (next) => {
+    try { localStorage.setItem(`ht-rating-${slug}`, JSON.stringify(next)); } catch {}
+  };
+  return (
+    <div className="tool-rating" aria-label={labels.rate}>
+      <span>{labels.rate}</span>
+      <span className="rating-stars" role="radiogroup" aria-label={labels.rate}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={rating === n}
+            aria-label={`${n} / 5`}
+            className={`rating-star${(hover || rating) >= n ? " filled" : ""}`}
+            onMouseEnter={() => setHover(n)}
+            onMouseLeave={() => setHover(0)}
+            onClick={() => { setRating(n); save({ rating: n, helpful }); }}
+          >
+            ★
+          </button>
+        ))}
+      </span>
+      <span className="rating-helpful">
+        {labels.helpful}
+        <button type="button" className={`btn secondary small${helpful === true ? " active" : ""}`}
+          onClick={() => { setHelpful(true); save({ rating, helpful: true }); }}>{labels.yes}</button>
+        <button type="button" className={`btn secondary small${helpful === false ? " active" : ""}`}
+          onClick={() => { setHelpful(false); save({ rating, helpful: false }); }}>{labels.no}</button>
+      </span>
+      {(rating > 0 || helpful !== null) && <span className="hint">{labels.thanks}</span>}
+    </div>
+  );
+}
+
+// ── v6: WhatsApp contact float (HamzixTech business) ──────────
+export function WhatsAppFloat({ label }) {
+  return (
+    <a
+      className="whatsapp-float"
+      href="https://wa.me/923176815009?text=Assalamualaikum%2C%20HamzixTech%20Studio%20se%20rabta%20karna%20hai"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      title={label}
+    >
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>
+      </svg>
+    </a>
   );
 }

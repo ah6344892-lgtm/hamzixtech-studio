@@ -8,6 +8,9 @@ import { guideSlugFor, GUIDE_UPDATED, formatGuideDate } from "@/lib/guides";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
+import ToolCard from "@/components/ToolCard";
+import { getCollection } from "@/lib/collections";
+import { getTool } from "@/lib/tools";
 
 // Static professional pages: about, contact, privacy, terms,
 // disclaimer, cookie-policy, dmca, faq, sitemap-page — in every
@@ -235,6 +238,7 @@ export default async function StaticPage({ params }) {
   const content = getPageContent(page, locale);
   if (!content) notFound();
   const legal = ["privacy", "terms", "disclaimer", "cookie-policy", "dmca"].includes(page);
+  const collection = getCollection(page);
 
   return (
     <div className="container">
@@ -273,6 +277,36 @@ export default async function StaticPage({ params }) {
           <Link href={lp("/faq")}>{t.pages.faq}</Link>
         </p>
       </div>
+      {page === "hire-us" && (
+        <div className="cta-box">
+          <h2>Start your project</h2>
+          <p>Get an instant estimate, then talk to us directly.</p>
+          <div className="btn-row" style={{ justifyContent: "center" }}>
+            <Link className="btn" href={lp("/tools/quote-calculator")}>Website Quote Calculator</Link>
+            <a className="btn secondary" href="https://wa.me/923176815009?text=Assalamualaikum%2C%20mujhe%20website%2Fsoftware%20banwana%20hai" target="_blank" rel="noopener noreferrer">WhatsApp: +92 317 6815009</a>
+            <a className="btn secondary" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        </div>
+      )}
+      {page === "brand" && (
+        <div className="cta-box">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="HamzixTech Studio Gear Spark logo" width="120" height="120" />
+          <div className="btn-row" style={{ justifyContent: "center" }}>
+            <a className="btn" href="/logo.svg" download>Download logo (SVG)</a>
+            <a className="btn secondary" href="/icons/icon-512.png" download>Download icon (PNG 512)</a>
+          </div>
+        </div>
+      )}
+      {collection && (
+        <section className="section" aria-label={collection.name}>
+          <div className="grid">
+            {collection.tools.map(getTool).filter(Boolean).map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} locale={locale} showCategory />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

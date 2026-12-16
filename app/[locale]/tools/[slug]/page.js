@@ -4,9 +4,10 @@ import site from "@/lib/site";
 import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
 import ToolWidget from "@/components/ToolWidget";
-import { EmbedCodeBox, ShareButtons } from "@/components/ui-client";
+import { AdSlot, EmbedCodeBox, ShareButtons, ToolRating } from "@/components/ui-client";
 import { FavoriteButton, ToolVisitTracker } from "@/components/personal-tools";
-import { guideSlugFor } from "@/lib/guides";
+import { formatGuideDate, guideSlugFor, GUIDE_UPDATED } from "@/lib/guides";
+import { toolsByCategory } from "@/lib/tools";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
@@ -45,6 +46,10 @@ export default async function ToolPage({ params }) {
   const category = getCategory(tool.category);
   const cat = category ? localizedCategory(category, locale) : null;
   const related = relatedTools(tool, 6);
+  const siblings = toolsByCategory(tool.category);
+  const idx = siblings.findIndex((x) => x.slug === tool.slug);
+  const prevTool = idx > 0 ? siblings[idx - 1] : siblings[siblings.length - 1];
+  const nextTool = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : siblings[0];
   const url = absoluteUrl(locale, `/tools/${tool.slug}`);
   const isEn = locale === "en";
 
@@ -86,6 +91,13 @@ export default async function ToolPage({ params }) {
     },
     {
       "@context": "https://schema.org",
+      "@type": "HowTo",
+      name: `How to use ${local.name}`,
+      inLanguage: locale,
+      step: howTo.map((step, i) => ({ "@type": "HowToStep", position: i + 1, text: step })),
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: t.home, item: absoluteUrl(locale, "/") },
@@ -124,6 +136,10 @@ export default async function ToolPage({ params }) {
         {cat && <span className="badge" data-cat={category.slug}><CategoryIcon slug={category.slug} size={14} /> {cat.name}</span>}
         <h1><span className="title-icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={28} /></span> {local.name}</h1>
         <p className="intro">{intro}</p>
+        <div className="guide-meta">
+          <span><Icon name="pen" size={15} /> {fill(t.byAuthor, { author: site.name })}</span>
+          <span><Icon name="repeat" size={15} /> {t.updated}: {formatGuideDate(GUIDE_UPDATED, locale)}</span>
+        </div>
         <div className="tool-hero-actions">
           <FavoriteButton
             slug={tool.slug}
@@ -184,6 +200,10 @@ export default async function ToolPage({ params }) {
         </aside>
       </div>
 
+      <ToolRating slug={tool.slug} labels={{ rate: t.rateTool, helpful: t.helpful, yes: t.yes, no: t.no, thanks: t.thanksFeedback }} />
+
+      <AdSlot slot="tool-page" />
+
       <EmbedCodeBox slug={tool.slug} label={t.embedTool} />
 
       <div className="guide-link-banner">
@@ -222,6 +242,11 @@ export default async function ToolPage({ params }) {
           ))}
         </div>
       </section>
+
+      <nav className="btn-row" aria-label="More tools in this category" style={{ justifyContent: "space-between", margin: "26px 0" }}>
+        {prevTool && <Link className="btn secondary small" href={lp(`/tools/${prevTool.slug}`)}>← {localizedTool(prevTool, locale).name}</Link>}
+        {nextTool && <Link className="btn secondary small" href={lp(`/tools/${nextTool.slug}`)}>{localizedTool(nextTool, locale).name} →</Link>}
+      </nav>
 
       <section className="content-block" aria-labelledby="more-tools">
         <h2 id="more-tools">{t.youMayLike}</h2>

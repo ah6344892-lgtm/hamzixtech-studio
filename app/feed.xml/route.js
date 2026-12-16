@@ -1,6 +1,7 @@
 import site from "@/lib/site";
 import { tools } from "@/lib/tools";
 import { guideSlugFor, GUIDE_PUBLISHED } from "@/lib/guides";
+import { articles } from "@/lib/articles";
 
 // RSS feed of all blog guides (/feed.xml). Static, generated at
 // build time from the same data as the blog — no server cost.
@@ -15,6 +16,18 @@ const esc = (s) =>
 
 export function GET() {
   const pubDate = new Date(`${GUIDE_PUBLISHED}T00:00:00Z`).toUTCString();
+  const articleItems = articles
+    .map((a) => {
+      const link = `${site.url}/blog/${a.slug}`;
+      return `    <item>
+      <title>${esc(a.title)}</title>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+      <description>${esc(a.desc)}</description>
+      <pubDate>${new Date(`${a.date}T00:00:00Z`).toUTCString()}</pubDate>
+    </item>`;
+    })
+    .join("\n");
   const items = tools
     .map((tool) => {
       const link = `${site.url}/blog/${guideSlugFor(tool.slug)}`;
@@ -36,6 +49,7 @@ export function GET() {
     <description>Complete step-by-step guides for every free tool on ${esc(site.name)}.</description>
     <language>en</language>
     <atom:link href="${site.url}/feed.xml" rel="self" type="application/rss+xml" />
+${articleItems}
 ${items}
   </channel>
 </rss>`;
