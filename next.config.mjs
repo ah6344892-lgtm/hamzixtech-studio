@@ -16,15 +16,16 @@ const nextConfig = {
 
 // Permanent move to the new domain: only the old Vercel host
 // redirects (path preserved); Cloudflare/new domain/localhost
-// never match the host condition. Enables Google Change of
-// Address validation.
+// never match the host condition. Explicit 301 (not
+// permanent:true, which Next serves as 308) so Google's
+// Change of Address 301-redirect validation passes.
 async function redirects() {
   return [
     {
       source: "/:path*",
       has: [{ type: "host", value: "hamzixtech-studio.vercel.app" }],
       destination: "https://hamzixtechstudio.dpdns.org/:path*",
-      permanent: true,
+      statusCode: 301,
     },
   ];
 }
