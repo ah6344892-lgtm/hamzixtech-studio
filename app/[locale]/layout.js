@@ -1,11 +1,13 @@
 import "../globals.css";
-import { Inter, Plus_Jakarta_Sans, Noto_Nastaliq_Urdu, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display", display: "swap", preload: false });
-const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-urdu", display: "swap", preload: false });
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-arabic", display: "swap", preload: false });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-mono", display: "swap", preload: false });
+// Self-hosted fonts (app/fonts/*.woff2) — build never depends on
+// Google Fonts network access, which fails on some builders.
+const inter = localFont({ src: [{ path: "../fonts/inter-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/inter-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/inter-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/inter-700.woff2", weight: "700", style: "normal" }, { path: "../fonts/inter-800.woff2", weight: "800", style: "normal" }], variable: "--font-inter", display: "swap" });
+const jakarta = localFont({ src: [{ path: "../fonts/jakarta-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/jakarta-700.woff2", weight: "700", style: "normal" }, { path: "../fonts/jakarta-800.woff2", weight: "800", style: "normal" }], variable: "--font-display", display: "swap", preload: false });
+const nastaliq = localFont({ src: [{ path: "../fonts/nastaliq-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/nastaliq-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/nastaliq-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/nastaliq-700.woff2", weight: "700", style: "normal" }], variable: "--font-urdu", display: "swap", preload: false });
+const plexArabic = localFont({ src: [{ path: "../fonts/plex-arabic-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/plex-arabic-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/plex-arabic-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/plex-arabic-700.woff2", weight: "700", style: "normal" }], variable: "--font-arabic", display: "swap", preload: false });
+const jetbrains = localFont({ src: [{ path: "../fonts/jetbrains-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/jetbrains-600.woff2", weight: "600", style: "normal" }], variable: "--font-mono", display: "swap", preload: false });
 const fontClasses = [inter.variable, jakarta.variable, nastaliq.variable, plexArabic.variable, jetbrains.variable].join(" ");
 import site from "@/lib/site";
 import Header from "@/components/Header";

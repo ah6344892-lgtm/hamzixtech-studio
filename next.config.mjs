@@ -11,8 +11,23 @@ const isCloudflare = process.env.CF_PAGES === "1" || process.env.STATIC_EXPORT =
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  ...(isCloudflare ? { output: "export" } : { headers }),
+  ...(isCloudflare ? { output: "export" } : { headers, redirects }),
 };
+
+// Permanent move to the new domain: only the old Vercel host
+// redirects (path preserved); Cloudflare/new domain/localhost
+// never match the host condition. Enables Google Change of
+// Address validation.
+async function redirects() {
+  return [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "hamzixtech-studio.vercel.app" }],
+      destination: "https://hamzixtechstudio.dpdns.org/:path*",
+      permanent: true,
+    },
+  ];
+}
 
 // Vercel-only security headers. On Cloudflare Pages the same headers
 // are served from public/_headers (keep both in sync).
