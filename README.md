@@ -1,7 +1,7 @@
-# HamzixTech Studio — 537 Free Online Tools
+# HamzixTech Studio — 555 Free Online Tools
 
 > **v6 Final Upgrade (2026-12-16, v6.0.0):** 51 essential new tools
-> (537 total): Image Enhancer, Photo Editor, PDF Compressor/Annotator,
+> (555 total): Image Enhancer, Photo Editor, PDF Compressor/Annotator,
 > Word/PDF converters, media tools, caption/email/story generators,
 > SEO checkers, JWT encoder, Pakistan calculators, zakat/inheritance,
 > Urdu OCR and Roman Urdu converter. New Gear Spark logo (theme-aware
@@ -54,7 +54,7 @@
 > GitHub repository with this version — Vercel redeploys automatically.
 
 An all-in-one, multilingual tools website built with **Next.js (JavaScript)**.
-Every one of the **537 tools** has its own SEO page (`/tools/<slug>`) and its own
+Every one of the **555 tools** has its own SEO page (`/tools/<slug>`) and its own
 complete blog guide (`/blog/<tool-slug>-guide`), in **6 languages**: English
 (root URLs), Urdu (`/ur`, RTL), Arabic (`/ar`, RTL), French (`/fr`) and Spanish
 (`/es`). Each page has unique metadata, canonical + hreflang alternates,
@@ -84,7 +84,7 @@ rank every tool, guide, category and static page separately.
 
 ## ✨ What's inside
 
-**537 tools · 537 guides · 12 categories · 6 languages · dark + light mode**
+**555 tools · 555 guides · 12 categories · 6 languages · dark + light mode**
 
 | Category | Examples |
 |---|---|
@@ -173,7 +173,7 @@ Requires Node.js 18.18+.
 
 ## 📈 SEO expectations (honest)
 
-The site is SEO-ready: 537 tool pages + 537 complete guides × 6 languages,
+The site is SEO-ready: 555 tool pages + 555 complete guides × 6 languages,
 unique titles/descriptions, structured data, internal linking, hreflang,
 sitemap and fast static pages. Multilingual pages and guides help a lot, but
 **ranking still takes time** — typically weeks to months, and no one can
@@ -201,7 +201,7 @@ components/              Header, Footer, search, cards, personal tools,
                          UI client pieces and all tool widgets
 lib/
   site.js                Brand settings (edit here)
-  tools.js + tools-data-*.js   Categories + 537 tools database
+  tools.js + tools-data-*.js   Categories + 555 tools database
   guides.js + guides-data-*.js Blog guide content per tool
   i18n.js                UI dictionary, categories, locale helpers
   i18n-tools-*.js        Tool name/description translations (ur/ar/fr/es)

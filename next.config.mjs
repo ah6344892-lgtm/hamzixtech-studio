@@ -46,7 +46,7 @@ async function headers() {
       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob:",
-      "connect-src 'self' https: blob: data:",
+      "connect-src 'self' https://hamzixtech-studio-api-v2-pro-github-ready.ah164428565.workers.dev https: blob: data:",
       "worker-src 'self' blob:",
       "font-src 'self' data:",
       "frame-src https: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://pagead2.googlesyndication.com",

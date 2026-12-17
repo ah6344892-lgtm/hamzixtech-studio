@@ -46,6 +46,7 @@ const GROUP_LOADERS = {
   finalC: () => import("./widgets-final-c").then((m) => m.widgetsFinalC),
   v7: () => import("./widgets-v7").then((m) => m.widgetsV7),
   v8: () => import("./widgets-v8").then((m) => m.widgetsV8),
+  ai: () => import("./widgets-ai").then((m) => m.widgetsAi),
 };
 
 // slug -> widget group file (keep in sync when adding tools)
@@ -269,6 +270,32 @@ const WIDGET_GROUP = {
   "bandwidth-calculator": "masterF",
   "ppi-calculator": "masterF",
   "mp3-to-flac-converter": "v8", "flac-to-mp3-converter": "v8", "mp3-to-ogg-converter": "v8", "ogg-to-mp3-converter": "v8", "mp3-to-m4a-converter": "v8", "m4a-to-mp3-converter": "v8", "wav-to-flac-converter": "v8", "flac-to-wav-converter": "v8", "mp3-to-aac-converter": "v8", "aac-to-mp3-converter": "v8", "mp3-to-opus-converter": "v8", "opus-to-mp3-converter": "v8", "mkv-to-mp4-converter": "v8", "mov-to-mp4-converter": "v8", "avi-to-mp4-converter": "v8", "mp4-to-mkv-converter": "v8", "mp4-to-mov-converter": "v8", "mp4-to-avi-converter": "v8", "bmp-to-png-converter": "v8", "bmp-to-jpg-converter": "v8", "png-to-bmp-converter": "v8", "jpg-to-bmp-converter": "v8", "tiff-to-jpg-converter": "v8", "tiff-to-png-converter": "v8", "png-to-ico-converter": "v8", "jpg-to-avif-converter": "v8", "png-to-avif-converter": "v8", "webp-to-jpg-converter": "v8", "webp-to-png-converter": "v8", "epub-to-pdf-converter": "v8", "epub-to-txt-converter": "v8", "txt-to-epub-converter": "v8", "html-to-epub-converter": "v8", "ttf-to-woff-converter": "v8", "ttf-to-woff2-converter": "v8", "otf-to-woff2-converter": "v8", "xlsx-to-csv-converter": "v8", "csv-to-xlsx-converter": "v8", "xlsx-to-json-converter": "v8", "docx-to-txt-converter": "v8", "docx-to-html-converter": "v8", "rtf-to-txt-converter": "v8", "md-to-pdf-converter": "v8", "html-to-pdf-converter": "v8", "pdf-to-epub-converter": "v8", "pdf-to-html-converter": "v8", "zip-maker": "v8", "zip-extract": "v8", "rar-extract": "v8", "7z-extract": "v8", "pdf-redact": "v8", "compress-png": "v8", "compress-jpg": "v8",
+  // v10 AI tools + upgraded existing tools (registered last so AI wins)
+  "ai-writer": "ai",
+  "paraphraser": "ai",
+  "summarizer": "ai",
+  "translator-ai": "ai",
+  "ad-copy-generator": "ai",
+  "code-helper": "ai",
+  "homework-solver": "ai",
+  "ai-chat": "ai",
+  "roman-urdu-ai": "ai",
+  "image-describe": "ai",
+  "ai-ocr": "ai",
+  "resume-builder-ai": "ai",
+  "blog-idea-generator": "ai",
+  "document-qa": "ai",
+  "document-summarizer": "ai",
+  "ai-image-generator": "ai",
+  "voice-to-text-ai": "ai",
+  "text-to-speech-ai": "ai",
+  "grammar-checker": "ai",
+  "caption-generator": "ai",
+  "email-writer": "ai",
+  "story-generator": "ai",
+  "business-name-generator": "ai",
+  "slogan-generator": "ai",
+  "cover-letter-generator": "ai",
 };
 
 function WidgetLoading() {
