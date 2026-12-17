@@ -16,7 +16,7 @@ import { AccessibilityToolbar, BackToTop, CommandPalette, CookieConsent, Keyboar
 import { tools } from "@/lib/tools";
 import { fill } from "@/lib/i18n";
 import { MotionEnhancer } from "@/components/motion-client";
-import { dirFor, getUi, isLocale, localePath, locales, ogLocales } from "@/lib/i18n";
+import { dirFor, getUi, isLocale, langTagFor, localePath, locales, ogLocales } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
 export function generateStaticParams() {
@@ -137,7 +137,7 @@ export default async function LocaleLayout({ children, params }) {
   ];
 
   return (
-    <html lang={locale} dir={dirFor(locale)} className={fontClasses} suppressHydrationWarning>
+    <html lang={langTagFor(locale)} dir={dirFor(locale)} className={fontClasses} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* AOS (Animate On Scroll) — boss-requested CDN animation.

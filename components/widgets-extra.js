@@ -753,7 +753,7 @@ function WhatsappLink() {
 }
 
 function UtmBuilder() {
-  const [url, setUrl] = useState("https://hamzixtech-studio.vercel.app/");
+  const [url, setUrl] = useState("https://hamzixtechstudio.dpdns.org/");
   const [source, setSource] = useState("facebook");
   const [medium, setMedium] = useState("social");
   const [campaign, setCampaign] = useState("launch");

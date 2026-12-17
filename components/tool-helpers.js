@@ -520,7 +520,7 @@ const escapeHtml = (s) =>
 // Print / save-as-PDF a clean result summary via a hidden iframe
 // (no popup-blocker issues, no print CSS changes needed).
 // rows: [[label, value], …]
-export function printSummary({ title = "Result", rows = [], footer = "HamzixTech Studio — hamzixtech-studio.vercel.app" } = {}) {
+export function printSummary({ title = "Result", rows = [], footer = "HamzixTech Studio — hamzixtechstudio.dpdns.org" } = {}) {
   try {
     const iframe = document.createElement("iframe");
     iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";

@@ -1955,7 +1955,7 @@ const HTTP_HEADERS = [
   ["Cookie", "Request", "Cookies the browser sends back to the server.", "Cookie: session=abc123; theme=dark"],
   ["ETag", "Response", "Version identifier for a resource, used for cache revalidation.", "ETag: \"33a64df551425fcc55e4d42a148795d9\""],
   ["Expires", "Response", "Legacy HTTP/1.0 date after which a response is stale; Cache-Control wins if both exist.", "Expires: Wed, 21 Oct 2026 07:28:00 GMT"],
-  ["Host", "Request", "Domain name (and port) the request is for — required in HTTP/1.1.", "Host: hamzixtech-studio.vercel.app"],
+  ["Host", "Request", "Domain name (and port) the request is for — required in HTTP/1.1.", "Host: hamzixtechstudio.dpdns.org"],
   ["If-Modified-Since", "Request", "Asks for the resource only if it changed after this date (conditional request).", "If-Modified-Since: Wed, 21 Oct 2026 07:28:00 GMT"],
   ["If-None-Match", "Request", "Asks for the resource only if its ETag differs — enables 304 Not Modified.", "If-None-Match: \"33a64df551425fcc55e4d42a148795d9\""],
   ["Last-Modified", "Response", "When the resource was last changed on the server.", "Last-Modified: Tue, 20 Oct 2026 12:00:00 GMT"],
@@ -2038,9 +2038,9 @@ const TWITTER_SAMPLE = {
   creator: "@hamzixtech",
   title: "HamzixTech Studio — 200+ Free Online Tools",
   desc: "Free calculators, converters, developer and SEO tools that run entirely in your browser. No sign-up, no uploads.",
-  image: "https://hamzixtech-studio.vercel.app/og-image.png",
-  url: "https://hamzixtech-studio.vercel.app/",
-  domain: "hamzixtech-studio.vercel.app",
+  image: "https://hamzixtechstudio.dpdns.org/og-image.png",
+  url: "https://hamzixtechstudio.dpdns.org/",
+  domain: "hamzixtechstudio.dpdns.org",
 };
 
 function TwitterCardPreviewGenerator() {

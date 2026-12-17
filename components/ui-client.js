@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { locales, localeNames, localePath } from "@/lib/i18n";
+import { langTagFor, locales, localeNames, localePath } from "@/lib/i18n";
 import { CategoryIcon, Icon } from "./icons";
 
 /* ── v7 shared search helpers ─────────────────────────────────
@@ -168,7 +168,7 @@ export function ThemeToggle({ darkLabel, lightLabel, autoLabel = "Theme: Auto (d
 export function LanguageSwitcher({ locale, label }) {
   const pathname = usePathname() || "/";
   // Strip any locale prefix to get the language-neutral path.
-  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
+  const neutral = pathname.replace(/^\/(en|ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
   return (
     <div className="lang-switcher">
       <span className="lang-icon" aria-hidden="true"><Icon name="globe" size={18} /></span>
@@ -194,7 +194,7 @@ export function LanguageSwitcher({ locale, label }) {
 // select inside the mobile menu (boss-reported issue).
 export function MobileLanguageList({ locale, label }) {
   const pathname = usePathname() || "/";
-  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
+  const neutral = pathname.replace(/^\/(en|ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
   return (
     <div className="mobile-lang-block">
       <span className="mobile-lang-title"><Icon name="globe" size={17} /> {label}</span>
@@ -204,7 +204,7 @@ export function MobileLanguageList({ locale, label }) {
             key={code}
             role="listitem"
             href={localePath(code, neutral)}
-            hrefLang={code}
+            hrefLang={langTagFor(code)}
             className={`mobile-lang-item${code === locale ? " active" : ""}`}
             aria-current={code === locale ? "true" : undefined}
             onClick={() => { try { localStorage.setItem("ht-lang", code); } catch {} }}
@@ -666,7 +666,7 @@ export function MobileNav({ children, menuLabel, closeLabel, navLabel }) {
    (48px targets) + language list passed as children. */
 export function HeaderNav({ categories, links, allToolsLabel, toolsCount, menuLabel, closeLabel, navLabel, children }) {
   const pathname = usePathname() || "/";
-  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
+  const neutral = pathname.replace(/^\/(en|ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -892,7 +892,7 @@ export function MobileBottomNav({ locale = "en", labels }) {
   const [hash, setHash] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const lp = (path) => localePath(locale, path);
-  const neutral = pathname.replace(/^\/(ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
+  const neutral = pathname.replace(/^\/(en|ur|ar|fr|es|roman-urdu)(?=\/|$)/, "") || "/";
 
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash || "");
@@ -1316,7 +1316,7 @@ export function AccessibilityToolbar({ labels }) {
 /* ── Embed code box (tool pages) ───────────────────────────── */
 export function EmbedCodeBox({ slug, label }) {
   const [copied, setCopied] = useState(false);
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://hamzixtech-studio.vercel.app";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://hamzixtechstudio.dpdns.org";
   const code = `<iframe src="${origin}/embed/${slug}" width="100%" height="560" style="border:0;border-radius:16px" loading="lazy" title="${slug}"></iframe>`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(code); } catch {}

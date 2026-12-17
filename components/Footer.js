@@ -1,7 +1,7 @@
 import Link from "next/link";
 import site from "@/lib/site";
 import { categories, getTool, popularSlugs, tools, toolsByCategory } from "@/lib/tools";
-import { getUi, localeNames, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
+import { getUi, langTagFor, localeNames, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { InstallButton, NewsletterForm } from "./ui-client";
 import { CategoryIcon, Icon, LogoMark } from "./icons";
 
@@ -109,7 +109,7 @@ export default function Footer({ locale = "en" }) {
           <ul>
             {locales.map((code) => (
               <li key={code}>
-                <Link href={localePath(code, "/")} hrefLang={code}>
+                <Link href={localePath(code, "/")} hrefLang={langTagFor(code)}>
                   <Icon name="globe" size={15} /> {localeNames[code]}
                 </Link>
               </li>

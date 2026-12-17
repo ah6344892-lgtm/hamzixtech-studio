@@ -369,7 +369,7 @@ export function EmbedBoxEnhanced({ slug, name, locale = "en", origin }) {
   const [preview, setPreview] = useState(false);
   const [copied, setCopied] = useState(false);
   const size = EMBED_SIZES.find((s) => s.id === sizeId) || EMBED_SIZES[0];
-  const base = origin || (typeof window !== "undefined" ? window.location.origin : "https://hamzixtech-studio.vercel.app");
+  const base = origin || (typeof window !== "undefined" ? window.location.origin : "https://hamzixtechstudio.dpdns.org");
   const embedPath = locale === "en" ? `/embed/${slug}` : `/${locale}/embed/${slug}`;
   const code = `<iframe src="${base}${embedPath}" width="${size.width}" height="${size.height}" style="border:0;border-radius:16px;max-width:100%" loading="lazy" title="${(name || slug).replace(/"/g, "")} — HamzixTech Studio"></iframe>`;
 

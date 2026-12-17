@@ -1,6 +1,6 @@
 // HamzixTech Studio service worker — versioned cache so updates
 // never get stuck on an old version. Bump VERSION on each release.
-const VERSION = "v6-final";
+const VERSION = "v10-1-search-fix";
 const STATIC_CACHE = `ht-static-${VERSION}`;
 const PAGE_CACHE = `ht-pages-${VERSION}`;
 const CORE = ["/", "/offline.html", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];

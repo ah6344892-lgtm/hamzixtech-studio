@@ -1126,7 +1126,7 @@ function BusinessCardGenerator() {
   const [company, setCompany] = useState("HamzixTech Studio");
   const [phone, setPhone] = useState("+92 300 1234567");
   const [email, setEmail] = useState("hello@hamzixtechstudio.com");
-  const [website, setWebsite] = useState("hamzixtech-studio.vercel.app");
+  const [website, setWebsite] = useState("hamzixtechstudio.dpdns.org");
   const [theme, setTheme] = useState("#4f46e5");
   const canvasRef = useRef(null);
 

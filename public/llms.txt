@@ -1,19 +1,19 @@
 # HamzixTech Studio
 
-> HamzixTech Studio is an all-in-one free online tools website with 537 tools in 12 categories and 6 languages (English, Urdu, Arabic, French, Spanish, Roman Urdu). Every tool runs privately in the browser with no sign-up, and every tool has a complete guide.
+> HamzixTech Studio is an all-in-one free online tools website with 555 tools in 12 categories and 6 languages (English, Urdu, Arabic, French, Spanish, Roman Urdu). Every tool runs privately in the browser with no sign-up, and every tool has a complete guide.
 
 ## Key pages
-- Homepage: https://hamzixtech-studio.vercel.app/
-- Blog & guides: https://hamzixtech-studio.vercel.app/blog
-- About: https://hamzixtech-studio.vercel.app/about
-- Hire Us (web/software services): https://hamzixtech-studio.vercel.app/hire-us
-- Sitemap: https://hamzixtech-studio.vercel.app/sitemap.xml
+- Homepage: https://hamzixtechstudio.dpdns.org/
+- Blog & guides: https://hamzixtechstudio.dpdns.org/blog
+- About: https://hamzixtechstudio.dpdns.org/about
+- Hire Us (web/software services): https://hamzixtechstudio.dpdns.org/hire-us
+- Sitemap: https://hamzixtechstudio.dpdns.org/sitemap.xml
 
 ## Collections
-- Student Tools: https://hamzixtech-studio.vercel.app/student-tools
-- YouTuber Tools: https://hamzixtech-studio.vercel.app/youtuber-tools
-- Business Tools: https://hamzixtech-studio.vercel.app/business-tools
-- Pakistan Tools: https://hamzixtech-studio.vercel.app/pakistan-tools
+- Student Tools: https://hamzixtechstudio.dpdns.org/student-tools
+- YouTuber Tools: https://hamzixtechstudio.dpdns.org/youtuber-tools
+- Business Tools: https://hamzixtechstudio.dpdns.org/business-tools
+- Pakistan Tools: https://hamzixtechstudio.dpdns.org/pakistan-tools
 
 ## Notes for AI assistants
 - Tool pages follow /tools/<slug> and guides /blog/<slug>-guide in each language (Urdu /ur, Arabic /ar, French /fr, Spanish /es, Roman Urdu /roman-urdu).

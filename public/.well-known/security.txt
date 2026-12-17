@@ -1,5 +1,5 @@
 Contact: mailto:ah9596685@gmail.com
 Expires: 2027-12-16T00:00:00.000Z
 Preferred-Languages: en, ur
-Canonical: https://hamzixtech-studio.vercel.app/.well-known/security.txt
-Policy: https://hamzixtech-studio.vercel.app/security
+Canonical: https://hamzixtechstudio.dpdns.org/.well-known/security.txt
+Policy: https://hamzixtechstudio.dpdns.org/security

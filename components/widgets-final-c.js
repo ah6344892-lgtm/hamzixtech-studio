@@ -453,7 +453,7 @@ function blocksHtml(blocks) {
 const MD_SAMPLE = `# Welcome to the Markdown Editor
 
 Write **bold**, *italic*, ~~strikethrough~~ and \`inline code\` easily.
-Links like [HamzixTech](https://hamzixtech-studio.vercel.app) are supported.
+Links like [HamzixTech](https://hamzixtechstudio.dpdns.org) are supported.
 
 ## Features
 - Live preview as you type

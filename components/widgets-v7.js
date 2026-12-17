@@ -802,7 +802,7 @@ function CodeScanner({ kind }) {
       let blob;
       if (isQr) {
         const QRCode = (await import("qrcode")).default;
-        const dataUrl = await QRCode.toDataURL("https://hamzixtech-studio.vercel.app", { width: 512, margin: 2 });
+        const dataUrl = await QRCode.toDataURL("https://hamzixtechstudio.dpdns.org", { width: 512, margin: 2 });
         blob = await (await fetch(dataUrl)).blob();
       } else {
         const JsBarcode = (await import("jsbarcode")).default;
@@ -1169,7 +1169,7 @@ function ResponsiveTester() {
           placeholder="https://example.com" dir="ltr" />
         <button type="button" className="btn" onClick={() => load()} style={{ alignSelf: "flex-end" }}>▶ Test</button>
         <button type="button" className="btn secondary" style={{ alignSelf: "flex-end" }}
-          onClick={() => { setUrl("https://hamzixtech-studio.vercel.app"); load("https://hamzixtech-studio.vercel.app"); }}>
+          onClick={() => { setUrl("https://hamzixtechstudio.dpdns.org"); load("https://hamzixtechstudio.dpdns.org"); }}>
           Try sample
         </button>
       </div>
@@ -1479,7 +1479,7 @@ function FaviconChecker() {
           {busy ? "Checking…" : "Check favicon"}
         </button>
         <button type="button" className="btn secondary" style={{ alignSelf: "flex-end" }}
-          onClick={() => { setDomain("hamzixtech-studio.vercel.app"); check("hamzixtech-studio.vercel.app"); }}>Try sample</button>
+          onClick={() => { setDomain("hamzixtechstudio.dpdns.org"); check("hamzixtechstudio.dpdns.org"); }}>Try sample</button>
         <button type="button" className="btn secondary" style={{ alignSelf: "flex-end" }}
           onClick={() => { setDomain(""); setCheckedDomain(""); setDeclared(null); setError(""); }}>Reset</button>
       </div>
