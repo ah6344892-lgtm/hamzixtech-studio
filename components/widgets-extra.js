@@ -821,7 +821,7 @@ function YoutubeThumbnail() {
             return (
               <div key={key} className="tool-card">
                 <img src={src} alt={`${label} thumbnail`} style={{ width: "100%", borderRadius: 10 }} loading="lazy" />
-                <h3>{label}</h3>
+                <p className="widget-h3">{label}</p>
                 <a className="btn small" href={src} target="_blank" rel="noopener noreferrer" download>⬇️ Open / Download</a>
               </div>
             );

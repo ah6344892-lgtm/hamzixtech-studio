@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CategoryIcon, Icon } from "./icons";
-import { normalizeSearchTools } from "@/lib/tool-search-data";
+import { fetchSearchTools, normalizeSearchTools } from "@/lib/tool-search-data";
 
 const FAVORITES_KEY = "ht-favorite-tools";
 const RECENT_KEY = "ht-recent-tools";
@@ -104,10 +104,20 @@ function PersonalCard({ tool, labels, basePath = "", categoryNames = {} }) {
   );
 }
 
-export function PersonalToolSections({ tools: rawTools, labels, basePath = "", categoryNames = {} }) {
-  const tools = normalizeSearchTools(rawTools);
+export function PersonalToolSections({ tools: rawTools, labels, basePath = "", categoryNames = {}, dataUrl = "", knownSlugsCsv = "" }) {
+  const [loadedTools, setLoadedTools] = useState(null);
+  const tools = loadedTools || normalizeSearchTools(rawTools);
   const [favorites, setFavorites] = useState([]);
   const [recent, setRecent] = useState([]);
+
+  // Full tool data is only needed when this visitor actually has
+  // favorites/recent tools to show; fetch it then (shared cache
+  // with HomeSearch, service-worker cached for offline).
+  useEffect(() => {
+    if (dataUrl && !loadedTools && (favorites.length || recent.length)) {
+      fetchSearchTools(dataUrl).then((data) => { if (data) setLoadedTools(data); });
+    }
+  }, [dataUrl, loadedTools, favorites, recent]);
 
   useEffect(() => {
     const sync = () => {
@@ -126,7 +136,7 @@ export function PersonalToolSections({ tools: rawTools, labels, basePath = "", c
   const bySlug = new Map(tools.map((tool) => [tool.slug, tool]));
   const favoriteTools = favorites.map((slug) => bySlug.get(slug)).filter(Boolean).slice(0, 8);
   const recentTools = recent.map((slug) => bySlug.get(slug)).filter(Boolean).slice(0, 8);
-  const knownSlugs = new Set(bySlug.keys());
+  const knownSlugs = knownSlugsCsv ? new Set(knownSlugsCsv.split(",")) : new Set(bySlug.keys());
 
   const clearHistory = () => {
     writeList(RECENT_KEY, []);

@@ -4,7 +4,7 @@
 // cookie consent, back-to-top, share buttons, contact and
 // newsletter forms. All state stays in the visitor's browser.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { langTagFor, locales, localeNames, localePath } from "@/lib/i18n";
@@ -425,6 +425,7 @@ export function ContactForm({ email, labels }) {
 }
 
 export function NewsletterForm({ email, labels }) {
+  const emailId = useId();
   const [value, setValue] = useState("");
   const [trap, setTrap] = useState("");
   const submit = (e) => {
@@ -436,9 +437,9 @@ export function NewsletterForm({ email, labels }) {
   };
   return (
     <form className="newsletter-form" onSubmit={submit}>
-      <label className="sr-only" htmlFor="nl-email">{labels.emailPlaceholder}</label>
+      <label className="sr-only" htmlFor={emailId}>{labels.emailPlaceholder}</label>
       <input
-        id="nl-email"
+        id={emailId}
         type="email"
         required
         value={value}

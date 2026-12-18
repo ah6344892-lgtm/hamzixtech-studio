@@ -3,8 +3,8 @@ import localFont from "next/font/local";
 
 // Self-hosted fonts (app/fonts/*.woff2) — build never depends on
 // Google Fonts network access, which fails on some builders.
-const inter = localFont({ src: [{ path: "../fonts/inter-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/inter-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/inter-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/inter-700.woff2", weight: "700", style: "normal" }, { path: "../fonts/inter-800.woff2", weight: "800", style: "normal" }], variable: "--font-inter", display: "swap" });
-const jakarta = localFont({ src: [{ path: "../fonts/jakarta-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/jakarta-700.woff2", weight: "700", style: "normal" }, { path: "../fonts/jakarta-800.woff2", weight: "800", style: "normal" }], variable: "--font-display", display: "swap", preload: false });
+const inter = localFont({ src: [{ path: "../fonts/inter-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/inter-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/inter-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/inter-700.woff2", weight: "700", style: "normal" }, { path: "../fonts/inter-800.woff2", weight: "800", style: "normal" }], variable: "--font-inter", display: "swap", preload: false });
+const jakarta = localFont({ src: [{ path: "../fonts/jakarta-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/jakarta-700.woff2", weight: "700", style: "normal" }, { path: "../fonts/jakarta-800.woff2", weight: "800", style: "normal" }], variable: "--font-display", display: "swap" });
 const nastaliq = localFont({ src: [{ path: "../fonts/nastaliq-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/nastaliq-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/nastaliq-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/nastaliq-700.woff2", weight: "700", style: "normal" }], variable: "--font-urdu", display: "swap", preload: false });
 const plexArabic = localFont({ src: [{ path: "../fonts/plex-arabic-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/plex-arabic-500.woff2", weight: "500", style: "normal" }, { path: "../fonts/plex-arabic-600.woff2", weight: "600", style: "normal" }, { path: "../fonts/plex-arabic-700.woff2", weight: "700", style: "normal" }], variable: "--font-arabic", display: "swap", preload: false });
 const jetbrains = localFont({ src: [{ path: "../fonts/jetbrains-400.woff2", weight: "400", style: "normal" }, { path: "../fonts/jetbrains-600.woff2", weight: "600", style: "normal" }], variable: "--font-mono", display: "swap", preload: false });
@@ -175,8 +175,14 @@ export default async function LocaleLayout({ children, params }) {
             Safety: globals.css keeps [data-aos] visible until JS
             adds .aos-ready right before AOS.init(), so a CDN or JS
             failure can never blank the page. */}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossOrigin="anonymous" />
-        <noscript><style>{`[data-aos]{opacity:1!important;transform:none!important}`}</style></noscript>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        {/* AOS CSS loads non-blocking (print media, swapped to all
+            on load): animations are decoration, content is visible
+            without it, so it must not delay first paint/LCP. */}
+        <link rel="stylesheet" media="print" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.querySelector('link[href*="aos.css"]');if(l){l.addEventListener("load",function(){l.media="all";});if(l.sheet)l.media="all";}})();` }} />
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossOrigin="anonymous" /><style>{`[data-aos]{opacity:1!important;transform:none!important}`}</style></noscript>
         <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog & Guides`} href="/feed.xml" />
         {(gaId || adsenseId) ? (
           <script

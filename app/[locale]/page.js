@@ -116,7 +116,9 @@ export default async function HomePage({ params }) {
           <p className="hero-enter" style={{ "--enter-delay": "160ms" }}>{fill(t.heroText, { count: tools.length })}</p>
           <div className="hero-enter" style={{ "--enter-delay": "240ms" }}>
           <HomeSearch
-            tools={searchTools}
+            tools={searchTools.slice(0, 24)}
+            dataUrl={locale === "en" ? "/search-tools.json" : `/${locale}/search-tools.json`}
+            totalTools={tools.length}
             categories={searchCategories}
             labels={{
               placeholder: fill(t.searchPlaceholder, { count: tools.length }),
@@ -138,6 +140,7 @@ export default async function HomePage({ params }) {
               showMore: t.showMore,
               tryPopular: t.tryPopular,
               newBadge: t.newBadge,
+              loadingTools: { en: "Loading tools…", ur: "ٹولز لوڈ ہو رہے ہیں…", ar: "جارٍ تحميل الأدوات…", fr: "Chargement des outils…", es: "Cargando herramientas…", "roman-urdu": "Tools load ho rahe hain…" }[locale],
             }}
             popular={popularChips}
             basePath={locale === "en" ? "" : `/${locale}`}
@@ -187,7 +190,9 @@ export default async function HomePage({ params }) {
 
       <div className="container">
         <PersonalToolSections
-          tools={searchTools}
+          tools={[]}
+          dataUrl={locale === "en" ? "/search-tools.json" : `/${locale}/search-tools.json`}
+          knownSlugsCsv={tools.map((tool) => tool.slug).join(",")}
           basePath={locale === "en" ? "" : `/${locale}`}
           categoryNames={Object.fromEntries(searchCategories.map((c) => [c.slug, c.name]))}
           labels={{

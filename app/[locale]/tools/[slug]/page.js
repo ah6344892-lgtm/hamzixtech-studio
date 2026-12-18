@@ -179,24 +179,22 @@ export default async function ToolPage({ params }) {
 
         <aside>
           <div className="side-card">
-            <h3><Icon name="flame" size={17} /> {t.relatedTools}</h3>
+            <h2><Icon name="flame" size={17} /> {t.relatedTools}</h2>
             <ul>
               {related.slice(0, 5).map((r) => (
-                <li key={r.slug}>
-                  <Link href={lp(`/tools/${r.slug}`)} className="side-tool-link">
-                    <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span>
-                    <span className="side-tool-text">
-                      <span className="side-tool-name">{localizedTool(r, locale).name}{isNewTool(r.slug) ? <span className="new-badge new-badge-inline">{t.newBadge}</span> : null}</span>
-                      <span className="side-tool-desc">{localizedTool(r, locale).desc}</span>
-                    </span>
-                  </Link>
+                <li key={r.slug} className="side-tool">
+                  <span className="side-tool-icon" data-cat={r.category} aria-hidden="true"><CategoryIcon slug={r.category} size={15} /></span>
+                  <span className="side-tool-text">
+                    <Link href={lp(`/tools/${r.slug}`)} className="cl side-tool-name">{localizedTool(r, locale).name}{isNewTool(r.slug) ? <span className="new-badge new-badge-inline">{t.newBadge}</span> : null}</Link>
+                    <span className="side-tool-desc">{localizedTool(r, locale).desc}</span>
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
           {cat && (
             <div className="side-card">
-              <h3><span className="side-tool-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={15} /></span> {cat.name}</h3>
+              <h2><span className="side-tool-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={15} /></span> {cat.name}</h2>
               <p className="hint" style={{ marginTop: 0 }}>{cat.tagline}</p>
               <Link href={lp(`/category/${category.slug}`)}>
                 {fill(t.browseAll, { name: cat.name })} <Icon name="arrowRight" size={15} />
@@ -204,7 +202,7 @@ export default async function ToolPage({ params }) {
             </div>
           )}
           <div className="side-card">
-            <h3><Icon name="lock" size={17} /> {t.privateFree}</h3>
+            <h2><Icon name="lock" size={17} /> {t.privateFree}</h2>
             <p className="hint" style={{ margin: 0 }}>
               {fill(t.privateFreeText, { site: site.name })}
             </p>

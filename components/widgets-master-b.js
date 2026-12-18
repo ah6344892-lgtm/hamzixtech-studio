@@ -2948,7 +2948,7 @@ function PemCertificateViewer() {
       )}
       {blocks.map((b, i) => (
         <div key={i}>
-          <h3 style={{ margin: "0 0 8px" }}>Block {i + 1}: {b.type}</h3>
+          <p className="widget-h3" style={{ margin: "0 0 8px" }}>Block {i + 1}: {b.type}</p>
           <div className="table-wrap">
             <table className="data-table">
               <tbody>

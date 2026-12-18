@@ -2049,9 +2049,9 @@ function DictionaryTool() {
       {error && <div className="error-box" role="alert">{error}</div>}
       {entry && (
         <div aria-live="polite">
-          <h3 style={{ marginBottom: 4 }}>
+          <p className="widget-h3" style={{ marginBottom: 4 }}>
             {entry.word} {phonetic && <span className="hint">{phonetic}</span>}
-          </h3>
+          </p>
           {audio && (
             <div className="btn-row">
               <audio controls src={audio.audio.startsWith("//") ? `https:${audio.audio}` : audio.audio}

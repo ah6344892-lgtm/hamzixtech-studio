@@ -6,12 +6,12 @@
 // Security: queries and recent searches render as React text
 // nodes only — never innerHTML.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FavoriteButton } from "./personal-tools";
 import { clearRecentSearches, readRecentSearches, saveRecentSearch } from "./ui-client";
 import { CategoryIcon, Icon } from "./icons";
-import { normalizeSearchTools } from "@/lib/tool-search-data";
+import { fetchSearchTools, normalizeSearchTools } from "@/lib/tool-search-data";
 
 // Typo tolerance: a query word matches if it appears directly,
 // or a haystack word is within edit distance 1 (2 for long
@@ -77,8 +77,26 @@ function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = tr
   );
 }
 
-export default function HomeSearch({ tools: rawTools, categories, labels, mode = "tools", popular = [], basePath = "" }) {
-  const tools = useMemo(() => normalizeSearchTools(rawTools), [rawTools]);
+export default function HomeSearch({ tools: rawTools, categories, labels, mode = "tools", popular = [], basePath = "", dataUrl = "", totalTools = 0 }) {
+  // Homepage passes only the first grid of tools inline; the full
+  // 555-tool set loads from a static JSON file on first search
+  // interaction (focus, typing, category tap, show more), keeping
+  // the homepage HTML light. Blog/category callers pass everything
+  // inline and never fetch.
+  const [loadedTools, setLoadedTools] = useState(null);
+  const [loadingTools, setLoadingTools] = useState(false);
+  const tools = useMemo(
+    () => loadedTools || normalizeSearchTools(rawTools),
+    [loadedTools, rawTools]
+  );
+  const loadTools = useCallback(() => {
+    if (!dataUrl || loadedTools || loadingTools) return;
+    setLoadingTools(true);
+    fetchSearchTools(dataUrl).then((data) => {
+      if (data) setLoadedTools(data);
+      setLoadingTools(false);
+    });
+  }, [dataUrl, loadedTools, loadingTools]);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [recent, setRecent] = useState([]);
@@ -140,7 +158,8 @@ export default function HomeSearch({ tools: rawTools, categories, labels, mode =
           className="search-input"
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onFocus={loadTools}
+          onChange={(e) => { loadTools(); setQuery(e.target.value); }}
           onKeyDown={(e) => { if (e.key === "Escape") setQuery(""); }}
           placeholder={labels.placeholder}
           aria-label={labels.searchLabel}
@@ -187,7 +206,7 @@ export default function HomeSearch({ tools: rawTools, categories, labels, mode =
           type="button"
           className={`chip${activeCategory === "all" ? " active" : ""}`}
           aria-pressed={activeCategory === "all"}
-          onClick={() => setActiveCategory("all")}
+          onClick={() => { loadTools(); setActiveCategory("all"); }}
         >
           <Icon name="sparkles" size={15} /> {labels.all}
         </button>
@@ -198,7 +217,7 @@ export default function HomeSearch({ tools: rawTools, categories, labels, mode =
             data-cat={c.slug}
             className={`chip${activeCategory === c.slug ? " active" : ""}`}
             aria-pressed={activeCategory === c.slug}
-            onClick={() => setActiveCategory(c.slug)}
+            onClick={() => { loadTools(); setActiveCategory(c.slug); }}
           >
             <CategoryIcon slug={c.slug} size={15} /> {c.name}
           </button>
@@ -210,8 +229,8 @@ export default function HomeSearch({ tools: rawTools, categories, labels, mode =
           <>
             {mode === "tools" && (
               <p className="search-results-meta" role="status">
-                {labels.showing.replace("{shown}", shown.length).replace("{total}", filtered.length)}
-                {filtered.length > shown.length ? labels.showingNote : "."}
+                {labels.showing.replace("{shown}", shown.length).replace("{total}", !loadedTools && !searching && totalTools ? totalTools : filtered.length)}
+                {(!loadedTools && totalTools > shown.length) || filtered.length > shown.length ? labels.showingNote : "."}
               </p>
             )}
             <div className="grid search-grid">
@@ -226,14 +245,14 @@ export default function HomeSearch({ tools: rawTools, categories, labels, mode =
                 />
               ))}
             </div>
-            {mode === "tools" && filtered.length > shown.length ? (
+            {mode === "tools" && (filtered.length > shown.length || (!loadedTools && totalTools > shown.length)) ? (
               <div className="show-more-row">
                 <button
                   type="button"
                   className="btn secondary"
-                  onClick={() => setVisibleCount((n) => n + 24)}
+                  onClick={() => { loadTools(); setVisibleCount((n) => n + 24); }}
                 >
-                  {labels.showMore || "Show more tools"} ({filtered.length - shown.length})
+                  {labels.showMore || "Show more tools"} ({(loadedTools ? filtered.length : totalTools || filtered.length) - shown.length})
                 </button>
               </div>
             ) : null}
@@ -241,7 +260,7 @@ export default function HomeSearch({ tools: rawTools, categories, labels, mode =
         ) : (
           <div className="empty-state">
             <span className="empty-icon" aria-hidden="true"><Icon name="search" size={34} /></span>
-            <p>{labels.noResults.replace("{query}", query)}</p>
+            <p>{loadingTools ? labels.loadingTools || "Loading tools…" : labels.noResults.replace("{query}", query)}</p>
             {popular.length > 0 ? (
               <>
                 <p className="empty-popular-label">{labels.tryPopular || "Try a popular tool:"}</p>

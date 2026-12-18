@@ -290,9 +290,9 @@ function QuotationGenerator() {
         { value: `${cur} ${money(grand)}`, label: "Grand total" },
       ]} />
       <DocPreview>
-        <h3 style={{ margin: "0 0 2px" }}>{f.biz || "Your Business"}</h3>
+        <p className="widget-h3" style={{ margin: "0 0 2px" }}>{f.biz || "Your Business"}</p>
         <div style={{ color: "#555", fontSize: 13 }}>{f.contact}</div>
-        <h4 style={{ margin: "14px 0 6px" }}>QUOTATION {f.number}</h4>
+        <p className="widget-h4" style={{ margin: "14px 0 6px" }}>QUOTATION {f.number}</p>
         <div style={{ fontSize: 14 }}>Date: {todayISO()}{f.valid ? ` · Valid until: ${f.valid}` : ""}<br />Prepared for: <b>{f.client || "—"}</b></div>
         <table style={{ ...docTable, marginTop: 10 }}>
           <thead><tr><th style={docHead}>#</th><th style={docHead}>Description</th><th style={{ ...docHead, textAlign: "right" }}>Qty</th><th style={{ ...docHead, textAlign: "right" }}>Rate</th><th style={{ ...docHead, textAlign: "right" }}>Amount</th></tr></thead>
@@ -364,8 +364,8 @@ function ReceiptGenerator() {
         <div className="note-box">Amount received is more than the total — the balance will show as negative (change/advance).</div>
       )}
       <DocPreview>
-        <h3 style={{ margin: "0 0 2px" }}>{f.biz || "Your Business"}</h3>
-        <h4 style={{ margin: "10px 0 6px" }}>PAYMENT RECEIPT {f.number}</h4>
+        <p className="widget-h3" style={{ margin: "0 0 2px" }}>{f.biz || "Your Business"}</p>
+        <p className="widget-h4" style={{ margin: "10px 0 6px" }}>PAYMENT RECEIPT {f.number}</p>
         <div style={{ fontSize: 14 }}>Date: {f.date}<br />Received from: <b>{f.payer || "—"}</b><br />Payment method: {f.method}</div>
         <table style={{ ...docTable, marginTop: 10 }}>
           <thead><tr><th style={docHead}>Description</th><th style={{ ...docHead, textAlign: "right" }}>Amount</th></tr></thead>
@@ -410,7 +410,7 @@ function PayslipGenerator() {
     `<p style="margin-top:48px">Employer signature: __________________&nbsp;&nbsp;&nbsp;Employee signature: __________________</p>`;
   const sideTable = (title, rows, totalLabel, total) => (
     <div className="grow">
-      <h4 style={{ margin: "8px 0 6px" }}>{title}</h4>
+      <p className="widget-h4" style={{ margin: "8px 0 6px" }}>{title}</p>
       <table style={docTable}>
         <tbody>
           {rows.map((r, i) => (
@@ -446,14 +446,14 @@ function PayslipGenerator() {
       ]} />
       {net < 0 && <div className="error-box" role="alert">Deductions are more than earnings — net pay is negative. Please check the amounts.</div>}
       <DocPreview>
-        <h3 style={{ margin: "0 0 2px" }}>{f.company || "Company"}</h3>
-        <h4 style={{ margin: "8px 0 6px" }}>PAYSLIP — {f.period}</h4>
+        <p className="widget-h3" style={{ margin: "0 0 2px" }}>{f.company || "Company"}</p>
+        <p className="widget-h4" style={{ margin: "8px 0 6px" }}>PAYSLIP — {f.period}</p>
         <div style={{ fontSize: 14 }}>Employee: <b>{f.employee || "—"}</b> · {f.designation} · ID: {f.empId}</div>
         <div className="row" style={{ gap: 16, alignItems: "flex-start" }}>
           {sideTable("Earnings", f.earnings, "Gross pay", gross)}
           {sideTable("Deductions", f.deductions, "Total deductions", ded)}
         </div>
-        <h4 style={{ margin: "14px 0 0" }}>Net pay: {f.currency} {money(net)}</h4>
+        <p className="widget-h4" style={{ margin: "14px 0 0" }}>Net pay: {f.currency} {money(net)}</p>
         <p style={{ marginTop: 32, fontSize: 14 }}>Employer signature: ____________&nbsp;&nbsp; Employee signature: ____________</p>
       </DocPreview>
       <DocButtons title={`Payslip ${f.period}`} bodyHTML={bodyHTML} filename="payslip.html"
@@ -998,7 +998,7 @@ function SchoolTimetableGenerator() {
           onClick={() => setGrid(TT_DAYS.map(() => Array(periods).fill("")))}>↺ Clear subjects</button>
       </div>
       <DocPreview>
-        <h3 style={{ textAlign: "center", margin: "0 0 10px" }}>{title}</h3>
+        <p className="widget-h3" style={{ textAlign: "center", margin: "0 0 10px" }}>{title}</p>
         <div style={{ overflowX: "auto" }}>
           <table style={docTable}>
             <thead><tr><th style={docHead}>Day</th>{times.map((tm, p) => <th key={p} style={docHead}>{tm || `P${p + 1}`}</th>)}</tr></thead>
@@ -1077,11 +1077,11 @@ function ExperienceLetterGenerator() {
         : <div className="error-box" role="alert">Please check the dates — the last working day must be after the joining date.</div>}
       <DocPreview>
         <div style={{ textAlign: "center", borderBottom: "2px solid #0f766e", paddingBottom: 10 }}>
-          <h3 style={{ margin: 0 }}>{f.company || "Company"}</h3>
+          <p className="widget-h3" style={{ margin: 0 }}>{f.company || "Company"}</p>
           <div style={{ color: "#555", fontSize: 13 }}>{f.address}</div>
         </div>
         <p style={{ textAlign: "right", fontSize: 14 }}>Date: {niceDate(todayISO())}</p>
-        <h4 style={{ textAlign: "center", textDecoration: "underline" }}>EXPERIENCE LETTER</h4>
+        <p className="widget-h4" style={{ textAlign: "center", textDecoration: "underline" }}>EXPERIENCE LETTER</p>
         <p style={{ lineHeight: 1.8, fontSize: 15 }}>{letter}</p>
         <p style={{ marginTop: 48, fontSize: 14 }}>______________________<br /><b>{f.signer}</b><br />{f.company}<br />
           <span style={{ color: "#555" }}>(Signature &amp; company stamp)</span></p>

@@ -20,12 +20,12 @@ export const dynamicParams = false;
 const formatFromParam = (param) => (param.endsWith("-converter") ? param.slice(0, -"-converter".length) : null);
 
 const HUB_TEXT = {
-  en: { title: (f) => `${f} Converter`, desc: (f, info) => `Convert ${f} files free online and turn other formats into ${f}. ${f} is ${info.desc}. Private, unlimited, no sign-up.`, from: (f) => `Convert from ${f}`, to: (f) => `Convert to ${f}`, other: "Other format converters", intro: (f, info) => `${f} is ${info.desc} — ideal for ${info.use}. Pick a conversion below: every tool is free, unlimited and runs entirely in your browser, so your files are never uploaded and there is no daily cap.`, related: "Related conversions" },
-  ur: { title: (f) => `${f} کنورٹر`, desc: (f) => `${f} فائلیں مفت تبدیل کریں اور دوسرے فارمیٹس کو ${f} میں بدلیں — نجی، لامحدود، بغیر سائن اپ کے۔`, from: (f) => `${f} سے تبدیل کریں`, to: (f) => `${f} میں تبدیل کریں`, other: "دوسرے فارمیٹ کنورٹرز", intro: (f) => `نیچے اپنی تبدیلی چنیں: ہر ٹول مفت اور لامحدود ہے اور مکمل طور پر آپ کے براؤزر میں چلتا ہے، اس لیے فائلیں کبھی اپ لوڈ نہیں ہوتیں۔`, related: "متعلقہ تبدیلیاں" },
-  ar: { title: (f) => `محول ${f}`, desc: (f) => `حوّل ملفات ${f} مجانًا وحوّل الصيغ الأخرى إلى ${f} — بخصوصية وبلا حدود وبلا تسجيل.`, from: (f) => `التحويل من ${f}`, to: (f) => `التحويل إلى ${f}`, other: "محولات صيغ أخرى", intro: (f) => `اختر التحويل أدناه: كل أداة مجانية وبلا حدود وتعمل بالكامل في متصفحك، فلا تُرفع ملفاتك أبدًا.`, related: "تحويلات ذات صلة" },
-  fr: { title: (f) => `Convertisseur ${f}`, desc: (f, info) => `Convertissez vos fichiers ${f} gratuitement et transformez d'autres formats en ${f}. Privé, illimité, sans inscription.`, from: (f) => `Convertir depuis ${f}`, to: (f) => `Convertir en ${f}`, other: "Autres convertisseurs de format", intro: (f) => `Choisissez une conversion ci-dessous : chaque outil est gratuit, illimité et fonctionne entièrement dans votre navigateur — vos fichiers ne sont jamais envoyés.`, related: "Conversions associées" },
-  es: { title: (f) => `Conversor ${f}`, desc: (f) => `Convierte archivos ${f} gratis y transforma otros formatos a ${f}. Privado, ilimitado y sin registro.`, from: (f) => `Convertir desde ${f}`, to: (f) => `Convertir a ${f}`, other: "Otros conversores de formato", intro: (f) => `Elige una conversión abajo: cada herramienta es gratis, ilimitada y funciona en tu navegador, así que tus archivos nunca se suben.`, related: "Conversiones relacionadas" },
-  "roman-urdu": { title: (f) => `${f} Converter`, desc: (f) => `${f} files muft convert karein aur doosray formats ko ${f} mein badlein — niji, unlimited, baghair sign-up ke.`, from: (f) => `${f} se convert karein`, to: (f) => `${f} mein convert karein`, other: "Doosray format converters", intro: (f) => `Neeche apni conversion chunein: har tool muft aur unlimited hai aur mukammal browser mein chalta hai, files kabhi upload nahi hotin.`, related: "Related conversions" },
+  en: { title: (f) => `${f} Converter — All Conversions`, desc: (f, info) => `Convert ${f} files free online and turn other formats into ${f}. ${f} is ${info.desc}. Private, unlimited, no sign-up.`, from: (f) => `Convert from ${f}`, to: (f) => `Convert to ${f}`, other: "Other format converters", intro: (f, info) => `${f} is ${info.desc} — ideal for ${info.use}. Pick a conversion below: every tool is free, unlimited and runs entirely in your browser, so your files are never uploaded and there is no daily cap.`, related: "Related conversions" },
+  ur: { title: (f) => `${f} کنورٹر — تمام تبدیلیاں`, desc: (f) => `${f} فائلیں مفت تبدیل کریں اور دوسرے فارمیٹس کو ${f} میں بدلیں — نجی، لامحدود، بغیر سائن اپ کے۔`, from: (f) => `${f} سے تبدیل کریں`, to: (f) => `${f} میں تبدیل کریں`, other: "دوسرے فارمیٹ کنورٹرز", intro: (f) => `نیچے اپنی تبدیلی چنیں: ہر ٹول مفت اور لامحدود ہے اور مکمل طور پر آپ کے براؤزر میں چلتا ہے، اس لیے فائلیں کبھی اپ لوڈ نہیں ہوتیں۔`, related: "متعلقہ تبدیلیاں" },
+  ar: { title: (f) => `محول ${f} — كل التحويلات`, desc: (f) => `حوّل ملفات ${f} مجانًا وحوّل الصيغ الأخرى إلى ${f} — بخصوصية وبلا حدود وبلا تسجيل.`, from: (f) => `التحويل من ${f}`, to: (f) => `التحويل إلى ${f}`, other: "محولات صيغ أخرى", intro: (f) => `اختر التحويل أدناه: كل أداة مجانية وبلا حدود وتعمل بالكامل في متصفحك، فلا تُرفع ملفاتك أبدًا.`, related: "تحويلات ذات صلة" },
+  fr: { title: (f) => `Convertisseur ${f} — toutes les conversions`, desc: (f, info) => `Convertissez vos fichiers ${f} gratuitement et transformez d'autres formats en ${f}. Privé, illimité, sans inscription.`, from: (f) => `Convertir depuis ${f}`, to: (f) => `Convertir en ${f}`, other: "Autres convertisseurs de format", intro: (f) => `Choisissez une conversion ci-dessous : chaque outil est gratuit, illimité et fonctionne entièrement dans votre navigateur — vos fichiers ne sont jamais envoyés.`, related: "Conversions associées" },
+  es: { title: (f) => `Conversor ${f} — todas las conversiones`, desc: (f) => `Convierte archivos ${f} gratis y transforma otros formatos a ${f}. Privado, ilimitado y sin registro.`, from: (f) => `Convertir desde ${f}`, to: (f) => `Convertir a ${f}`, other: "Otros conversores de formato", intro: (f) => `Elige una conversión abajo: cada herramienta es gratis, ilimitada y funciona en tu navegador, así que tus archivos nunca se suben.`, related: "Conversiones relacionadas" },
+  "roman-urdu": { title: (f) => `${f} Converter — Saari Conversions`, desc: (f) => `${f} files muft convert karein aur doosray formats ko ${f} mein badlein — niji, unlimited, baghair sign-up ke.`, from: (f) => `${f} se convert karein`, to: (f) => `${f} mein convert karein`, other: "Doosray format converters", intro: (f) => `Neeche apni conversion chunein: har tool muft aur unlimited hai aur mukammal browser mein chalta hai, files kabhi upload nahi hotin.`, related: "Related conversions" },
 };
 
 export async function generateMetadata({ params }) {
@@ -127,12 +127,12 @@ export default async function HubPage({ params }) {
         <h2>{text.other}</h2>
         <div className="hub-format-grid">
           {hubFormats.filter((f) => f !== format).map((f) => (
-            <Link key={f} href={lp(`/convert/${f}-converter`)} className="side-tool-link">
+            <div key={f} className="hub-format-item">
               <span className="side-tool-text">
-                <span className="side-tool-name">{text.title(FORMAT_INFO[f].label)}</span>
+                <Link href={lp(`/convert/${f}-converter`)} className="cl side-tool-name">{text.title(FORMAT_INFO[f].label)}</Link>
                 <span className="side-tool-desc">{FORMAT_INFO[f].use}</span>
               </span>
-            </Link>
+            </div>
           ))}
         </div>
       </section>

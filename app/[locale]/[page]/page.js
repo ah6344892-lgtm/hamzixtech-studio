@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import site from "@/lib/site";
 import { categories, tools } from "@/lib/tools";
 import { ContactForm } from "@/components/ui-client";
-import { faqItems, getPageContent, staticSlugs } from "@/lib/pages-content";
+import { faqItems, getPageContent, localizedPageDescriptions, staticSlugs } from "@/lib/pages-content";
 import { guideSlugFor, GUIDE_UPDATED, formatGuideDate } from "@/lib/guides";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
@@ -38,7 +38,7 @@ const pageDescription = (slug, locale, t) => {
   if (slug === "contact") return `${t.pages.contact} — ${site.name}. ${t.responseTime}`;
   if (slug === "faq") return `${t.pages.faq} — ${site.name}. ${t.blogIntro ? fill(t.blogIntro, { site: site.name }) : ""}`;
   if (slug === "sitemap-page") return `${t.pages["sitemap-page"]} — ${site.name}: ${tools.length}+ ${t.allTools}, ${t.guides}, ${t.categories}.`;
-  return getPageContent(slug, locale)?.desc || site.description;
+  return localizedPageDescriptions[slug]?.[locale] || getPageContent(slug, locale)?.desc || site.description;
 };
 
 export async function generateMetadata({ params }) {
@@ -132,7 +132,7 @@ export default async function StaticPage({ params }) {
           </div>
           <aside>
             <div className="side-card">
-              <h3><Icon name="mail" size={17} /> {t.contactInfo}</h3>
+              <h2><Icon name="mail" size={17} /> {t.contactInfo}</h2>
               <p>
                 <a href={`mailto:${site.email}`}>{site.email}</a>
               </p>
@@ -142,7 +142,7 @@ export default async function StaticPage({ params }) {
               </a>
             </div>
             <div className="side-card">
-              <h3><Icon name="grid" size={17} /> {t.allTools} ({tools.length})</h3>
+              <h2><Icon name="grid" size={17} /> {t.allTools} ({tools.length})</h2>
               <p className="hint" style={{ marginTop: 0 }}>{t.footerText}</p>
               <Link href={lp("/")}>{t.allTools} →</Link>
             </div>

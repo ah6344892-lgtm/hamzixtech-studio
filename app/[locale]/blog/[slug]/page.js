@@ -117,6 +117,14 @@ export default async function GuidePage({ params }) {
             </section>
           ))}
         </div>
+        <section className="content-block" aria-labelledby="more-articles">
+          <h2 id="more-articles">More from our blog</h2>
+          <ul className="feature-list">
+            {articles.filter((a) => a.slug !== article.slug).map((a) => (
+              <li key={a.slug}><Link href={`/blog/${a.slug}`}>{a.title}</Link></li>
+            ))}
+          </ul>
+        </section>
         <section className="content-block" aria-labelledby="article-tools">
           <h2 id="article-tools">{t.youMayLike}</h2>
           <div className="grid">

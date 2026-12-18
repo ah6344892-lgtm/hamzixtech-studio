@@ -626,11 +626,11 @@ html[lang="ur"] .badge, html[lang="ar"] .badge { letter-spacing: 0; text-transfo
   border-radius: var(--radius); padding: 21px; margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
 }
-.side-card h3 {
+.side-card h2, .side-card h3 {
   display: flex; align-items: center; gap: 9px;
   margin: 0 0 14px; font-size: 1rem; font-weight: 750;
 }
-.side-card h3 .svg-icon { color: var(--accent); }
+.side-card h2 .svg-icon, .side-card h3 .svg-icon { color: var(--accent); }
 .side-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .side-card li a {
   color: var(--text); font-weight: 600; font-size: 0.94rem;
@@ -2846,3 +2846,17 @@ html[lang="ur"] .nav-cat-count, html[lang="ar"] .nav-cat-count { line-height: 1.
 .converter-redact-box { position: absolute; background: #000; pointer-events: none; }
 .hub-format-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 @media (max-width: 560px) { .converter-drop { padding: 26px 14px; } .converter-drop-icon { font-size: 2rem; } }
+
+/* Sidebar related-tool rows: only the tool name is the anchor
+   text (stretched link), description sits outside the link. */
+.side-tool { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 10px; margin-inline: -8px; color: var(--text); font-weight: 600; font-size: 0.94rem; transition: background 0.13s ease, color 0.13s ease, transform 0.18s ease; }
+.side-tool:hover { color: var(--accent); background: var(--surface-2); transform: translateX(3px); }
+[dir="rtl"] .side-tool:hover { transform: translateX(-3px); }
+.side-tool:hover .side-tool-icon { transform: scale(1.12) rotate(-4deg); }
+.side-tool .cl::after { border-radius: 10px; }
+@media (max-width: 640px) { .side-tool { padding: 10px 8px; min-height: 44px; } }
+html[lang="ur"] .side-tool { line-height: 1.9; }
+.hub-format-item { position: relative; }
+.hub-format-item:hover .side-tool-name { color: var(--accent); }
+.widget-h3 { font-family: var(--font-head); font-weight: 700; font-size: 1.17em; margin: 1em 0; }
+.widget-h4 { font-family: var(--font-head); font-weight: 700; font-size: 1em; margin: 1.33em 0; }

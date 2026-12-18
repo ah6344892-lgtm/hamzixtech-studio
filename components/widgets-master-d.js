@@ -1669,7 +1669,7 @@ function DesignMaker({ kind }) {
     <div className="widget">
       <div className="row">
         {!isThumb && (
-          <SelectField id="post-size" label="Platform size" value={sizeKey} onChange={setSizeKey}
+          <SelectField id="post-platform" label="Platform size" value={sizeKey} onChange={setSizeKey}
             choices={Object.entries(SIZES).map(([k, [, , label]]) => [k, label])} />
         )}
         <TextField id={`${idp}-text`} label={isThumb ? "Thumbnail text (2–4 words)" : "Headline"} value={text}

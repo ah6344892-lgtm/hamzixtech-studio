@@ -183,7 +183,7 @@ function ResumeBuilder() {
   const [skills, setSkills] = useState("React, JavaScript, HTML, CSS, Laravel, Git");
   const section = (heading, body) => (
     <div style={{ marginTop: 18 }}>
-      <h3 style={{ margin: "0 0 6px", color: "#4f46e5", textTransform: "uppercase", fontSize: "0.95rem", letterSpacing: 1 }}>{heading}</h3>
+      <p className="widget-h3" style={{ margin: "0 0 6px", color: "#4f46e5", textTransform: "uppercase", fontSize: "0.95rem", letterSpacing: 1 }}>{heading}</p>
       <div style={{ whiteSpace: "pre-wrap" }}>{body}</div>
     </div>
   );
@@ -271,7 +271,7 @@ ${links.filter((l) => l.url).map((l) => `<a href="${l.url}" target="_blank" rel=
       </div>
       <div style={{ background: `linear-gradient(160deg, ${color}, #111827)`, color: "#fff", borderRadius: 16, padding: 28, textAlign: "center" }}>
         <div style={{ width: 72, height: 72, borderRadius: "50%", background: "#fff", color, display: "grid", placeItems: "center", fontSize: "1.8rem", fontWeight: 800, margin: "0 auto" }}>{(name || "H").charAt(0).toUpperCase()}</div>
-        <h3 style={{ margin: "10px 0 2px" }}>{name}</h3>
+        <p className="widget-h3" style={{ margin: "10px 0 2px" }}>{name}</p>
         <p style={{ opacity: 0.85, marginTop: 0 }}>{tagline}</p>
         {links.filter((l) => l.url).map((l, i) => (
           <div key={i} style={{ background: "rgba(255,255,255,.95)", color: "#111827", fontWeight: 700, padding: 14, borderRadius: 12, margin: "10px 0" }}>{l.title}</div>
@@ -782,7 +782,7 @@ function BabyNameGenerator() {
       <div className="grid" style={{ margin: 0 }}>
         {suggestions.map(([name, meaning]) => (
           <div key={name} className="tool-card">
-            <h3>{name}</h3>
+            <p className="widget-h3">{name}</p>
             <p>{meaning}</p>
             <button type="button" className="btn secondary small"
               onClick={() => setFavorites(favorites.includes(name) ? favorites.filter((f) => f !== name) : [...favorites, name])}>
