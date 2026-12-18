@@ -29,7 +29,7 @@ export default function Header({ locale = "en" }) {
     <header className="site-header">
       <div className="header-inner">
         <Link href={lp("/")} className="logo" aria-label={`${site.name} — ${t.home}`}>
-          <LogoMark />
+          <LogoMark idSuffix="header" />
           <span className="logo-word"><strong>HamzixTech</strong><span className="logo-studio">Studio</span></span>
         </Link>
         <HeaderNav

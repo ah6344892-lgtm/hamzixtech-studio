@@ -165,6 +165,23 @@ export function ThemeToggle({ darkLabel, lightLabel, autoLabel = "Theme: Auto (d
   );
 }
 
+
+// English-only blog articles have no locale versions; switching
+// language there must go to that locale's blog index, not a 404.
+const ENGLISH_ONLY_ARTICLES = new Set([
+  "how-to-reduce-electricity-bill-pakistan", "zakat-guide-calculation-pakistan",
+  "compress-pdf-and-images-guide", "youtube-growth-beginners-guide",
+  "online-privacy-safety-guide", "freelancing-pricing-guide-pakistan",
+  "solar-panel-size-cost-pakistan-guide", "mdcat-ecat-aggregate-guide-pakistan",
+  "small-business-invoice-profit-gst-pakistan", "buying-phone-car-pakistan-pta-token-tax-guide",
+  "job-application-pakistan-resume-pdf-guide",
+]);
+function languageTarget(code, neutral) {
+  const m = neutral.match(/^\/blog\/([^/]+)\/?$/);
+  if (m && ENGLISH_ONLY_ARTICLES.has(m[1]) && code !== "en") return localePath(code, "/blog");
+  return localePath(code, neutral);
+}
+
 export function LanguageSwitcher({ locale, label }) {
   const pathname = usePathname() || "/";
   // Strip any locale prefix to get the language-neutral path.
@@ -176,7 +193,7 @@ export function LanguageSwitcher({ locale, label }) {
         aria-label={label}
         value={locale}
         onChange={(e) => {
-          const target = localePath(e.target.value, neutral);
+          const target = languageTarget(e.target.value, neutral);
           try { localStorage.setItem("ht-lang", e.target.value); } catch {}
           window.location.href = target;
         }}
@@ -203,7 +220,7 @@ export function MobileLanguageList({ locale, label }) {
           <Link
             key={code}
             role="listitem"
-            href={localePath(code, neutral)}
+            href={languageTarget(code, neutral)}
             hrefLang={langTagFor(code)}
             className={`mobile-lang-item${code === locale ? " active" : ""}`}
             aria-current={code === locale ? "true" : undefined}
@@ -1309,29 +1326,6 @@ export function AccessibilityToolbar({ labels }) {
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-/* ── Embed code box (tool pages) ───────────────────────────── */
-export function EmbedCodeBox({ slug, label }) {
-  const [copied, setCopied] = useState(false);
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://hamzixtechstudio.dpdns.org";
-  const code = `<iframe src="${origin}/embed/${slug}" width="100%" height="560" style="border:0;border-radius:16px" loading="lazy" title="${slug}"></iframe>`;
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code); } catch {}
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
-  return (
-    <div className="embed-box">
-      <h3>{label}</h3>
-      <div className="embed-row">
-        <code className="embed-code">{code}</code>
-        <button type="button" className="btn secondary small" onClick={copy}>
-          {copied ? "✓ Copied!" : "⧉ Copy"}
-        </button>
-      </div>
     </div>
   );
 }

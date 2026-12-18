@@ -39,10 +39,8 @@ export default async function HomePage({ params }) {
       ...(local.name !== tool.name ? { enName: tool.name } : {}),
       shortDesc: local.desc,
       category: tool.category,
-      categoryName: localizedCategory(categories.find((c) => c.slug === tool.category), locale)?.name || "",
-      isNew: isNewTool(tool.slug),
+      ...(isNewTool(tool.slug) ? { isNew: true } : {}),
       keywords: tool.keywords.join(" "),
-      href: lp(`/tools/${tool.slug}`),
     };
   });
   const popularTools = popularSlugs.map(getTool).filter(Boolean);
@@ -122,6 +120,7 @@ export default async function HomePage({ params }) {
               newBadge: t.newBadge,
             }}
             popular={popularChips}
+            basePath={locale === "en" ? "" : `/${locale}`}
           />
           </div>
           <HeroStats
@@ -162,6 +161,8 @@ export default async function HomePage({ params }) {
       <div className="container">
         <PersonalToolSections
           tools={searchTools}
+          basePath={locale === "en" ? "" : `/${locale}`}
+          categoryNames={Object.fromEntries(searchCategories.map((c) => [c.slug, c.name]))}
           labels={{
             recentTools: t.recentTools,
             favoriteTools: t.favoriteTools,

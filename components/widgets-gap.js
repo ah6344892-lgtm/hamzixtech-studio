@@ -229,7 +229,9 @@ function loadTesseract() {
   if (typeof window !== "undefined" && window.Tesseract) return Promise.resolve(window.Tesseract);
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    s.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
+    s.crossOrigin = "anonymous";
     s.onload = () =>
       window.Tesseract
         ? resolve(window.Tesseract)

@@ -9,7 +9,6 @@
 //   Growth : FeedbackWidget (helpful? + comment), 
 //            FeatureRequestVoting (roadmap), NewsletterBox
 //            (prominent, separate from the Footer form),
-//            EmbedBoxEnhanced (copy code + size options),
 //            ShareImageButton (per-tool OG share image)
 //   Tool pg: RatingUsageInfo (honest local rating/usage — no
 //            invented aggregate numbers), HowToSteps,
@@ -32,7 +31,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { copyText, toast, trackEvent } from "./tool-helpers";
+import { toast, trackEvent } from "./tool-helpers";
 
 export const CONTACT_EMAIL = "ah9596685@gmail.com";
 export const WHATSAPP_NUMBER = "923176815009";
@@ -96,8 +95,7 @@ const LABELS = {
     suggestTitle: "Suggest a feature or tool",
     suggestPlaceholder: "e.g. Batch image compressor for 50 photos…",
     sendSuggestion: "Send suggestion",
-    embedTitle: "Embed this tool on your website", copyCode: "Copy code",
-    copied: "Copied!", size: "Size", preview: "Preview",
+    copied: "Copied!",
     shareImage: "Share image", downloadImage: "⬇ Download share image",
     copyImageLink: "Copy image link",
     yourRating: "Your rating", youUsed: "You have used this tool",
@@ -121,8 +119,7 @@ const LABELS = {
     suggestTitle: "کوئی فیچر یا ٹول تجویز کریں",
     suggestPlaceholder: "مثلاً 50 تصاویر کے لیے بیچ امیج کمپریسر…",
     sendSuggestion: "تجویز بھیجیں",
-    embedTitle: "یہ ٹول اپنی ویب سائٹ پر لگائیں", copyCode: "کوڈ کاپی کریں",
-    copied: "کاپی ہو گیا!", size: "سائز", preview: "پیش نظارہ",
+    copied: "کاپی ہو گیا!",
     shareImage: "شیئر تصویر", downloadImage: "⬇ شیئر تصویر ڈاؤن لوڈ کریں",
     copyImageLink: "تصویر کا لنک کاپی کریں",
     yourRating: "آپ کی درجہ بندی", youUsed: "آپ یہ ٹول استعمال کر چکے ہیں",
@@ -146,8 +143,7 @@ const LABELS = {
     suggestTitle: "Koi feature ya tool suggest karein",
     suggestPlaceholder: "Masalan 50 photos ke liye batch image compressor…",
     sendSuggestion: "Suggestion bhejein",
-    embedTitle: "Ye tool apni website par lagayein", copyCode: "Code copy karein",
-    copied: "Copy ho gaya!", size: "Size", preview: "Preview",
+    copied: "Copy ho gaya!",
     shareImage: "Share image", downloadImage: "⬇ Share image download karein",
     copyImageLink: "Image link copy karein",
     yourRating: "Aap ki rating", youUsed: "Aap ye tool istemal kar chuke hain",
@@ -349,85 +345,180 @@ export function NewsletterBox({ locale = "en" }) {
   );
 }
 
-/* ───────────────────────── embed box, enhanced (H) ───────────────────────── */
-
-const EMBED_SIZES = [
-  { id: "responsive", label: "Responsive (100% × 560)", width: "100%", height: 560 },
-  { id: "compact", label: "Compact (100% × 420)", width: "100%", height: 420 },
-  { id: "tall", label: "Tall (100% × 720)", width: "100%", height: 720 },
-  { id: "fixed", label: "Fixed (800 × 600)", width: 800, height: 600 },
-];
-
-// Improved version of ui-client's EmbedCodeBox: size presets,
-// live preview toggle, copy with toast. Embed pages themselves
-// are noindex and frame-ancestors-open by design (see
-// next.config.mjs); the credit link inside the embed points
-// back to the canonical tool page.
-export function EmbedBoxEnhanced({ slug, name, locale = "en", origin }) {
-  const t = extrasLabels(locale);
-  const [sizeId, setSizeId] = useState("responsive");
-  const [preview, setPreview] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const size = EMBED_SIZES.find((s) => s.id === sizeId) || EMBED_SIZES[0];
-  const base = origin || (typeof window !== "undefined" ? window.location.origin : "https://hamzixtechstudio.dpdns.org");
-  const embedPath = locale === "en" ? `/embed/${slug}` : `/${locale}/embed/${slug}`;
-  const code = `<iframe src="${base}${embedPath}" width="${size.width}" height="${size.height}" style="border:0;border-radius:16px;max-width:100%" loading="lazy" title="${(name || slug).replace(/"/g, "")} — HamzixTech Studio"></iframe>`;
-
-  return (
-    <section className="content-block embed-box" aria-label={t.embedTitle}>
-      <h2>🧩 {t.embedTitle}</h2>
-      <div className="row">
-        <div className="grow">
-          <label className="field-label" htmlFor={`embed-size-${slug}`}>{t.size}</label>
-          <select id={`embed-size-${slug}`} value={sizeId} onChange={(e) => setSizeId(e.target.value)}>
-            {EMBED_SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </div>
-      </div>
-      <div className="embed-row">
-        <code className="embed-code">{code}</code>
-      </div>
-      <div className="btn-row">
-        <button type="button" className="btn small"
-          onClick={async () => {
-            if (await copyText(code)) { setCopied(true); toast(t.copied); setTimeout(() => setCopied(false), 1600); }
-            trackEvent("embed_copy", { item_id: slug, size: sizeId });
-          }}>
-          {copied ? `✓ ${t.copied}` : `⧉ ${t.copyCode}`}
-        </button>
-        <button type="button" className="btn secondary small" aria-pressed={preview}
-          onClick={() => setPreview((p) => !p)}>
-          👁 {t.preview}
-        </button>
-      </div>
-      {preview && (
-        <iframe src={embedPath} title={`${name || slug} embed preview`} loading="lazy"
-          style={{ width: "100%", height: size.height, border: "1px solid var(--border, #e5e7eb)", borderRadius: 16, marginTop: 12 }} />
-      )}
-    </section>
-  );
-}
-
 /* ───────────────────────── share image (H) ───────────────────────── */
 
-// Per-tool OG image already exists at /tools/<slug>/
-// opengraph-image (1200×630, pre-rendered for English). This
-// button lets visitors download/copy it for WhatsApp/Facebook.
+// Branded 1200×630 share image generated on a client-side
+// canvas at click time. The old version linked to
+// /tools/<slug>/opengraph-image, but the static-export
+// postbuild deletes those per-tool PNGs, so the download 404'd
+// on every tool page. Canvas needs no server file and no
+// external asset (system fonts only), so it works on GitHub
+// Pages and offline. Copy uses ClipboardItem where supported
+// and falls back to a download.
+const SHARE_LABELS = {
+  en: { copyImage: "Copy image", imageCopied: "Image copied!", copyFailed: "Copy not supported here — image downloaded instead." },
+  ur: { copyImage: "تصویر کاپی کریں", imageCopied: "تصویر کاپی ہو گئی!", copyFailed: "یہاں کاپی ممکن نہیں — تصویر ڈاؤن لوڈ کر دی گئی ہے۔" },
+  "roman-urdu": { copyImage: "Image copy karein", imageCopied: "Image copy ho gayi!", copyFailed: "Yahan copy mumkin nahi — image download kar di gayi hai." },
+};
+// Canonical host shown on the image (matches lib/site.js).
+const SHARE_HOST = "hamzixtechstudio.dpdns.org";
+
+function drawShareImage({ slug, name, locale }) {
+  const W = 1200;
+  const H = 630;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const rtl = locale === "ur" || locale === "ar";
+  const font = (weight, size) =>
+    `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+
+  // Brand gradient (Gear Spark indigo → cyan).
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#312e81");
+  bg.addColorStop(0.5, "#4f46e5");
+  bg.addColorStop(1, "#06b6d4");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Decorative soft circles + spark, kept clear of the text.
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.beginPath(); ctx.arc(1080, 60, 260, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(60, 610, 200, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(103,232,249,0.9)";
+  ctx.beginPath();
+  const sx = rtl ? 110 : 1090;
+  const sy = 120;
+  const r = 54;
+  ctx.moveTo(sx, sy - r);
+  ctx.quadraticCurveTo(sx, sy, sx + r, sy);
+  ctx.quadraticCurveTo(sx, sy, sx, sy + r);
+  ctx.quadraticCurveTo(sx, sy, sx - r, sy);
+  ctx.quadraticCurveTo(sx, sy, sx, sy - r);
+  ctx.fill();
+
+  const margin = 80;
+  const maxWidth = W - margin * 2 - 90;
+  ctx.direction = rtl ? "rtl" : "ltr";
+  ctx.textAlign = rtl ? "right" : "left";
+  const x = rtl ? W - margin : margin;
+
+  // Site name.
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.font = font(700, 34);
+  ctx.fillText("HAMZIXTECH STUDIO", x, 118);
+
+  // Tool name, wrapped and shrunk to fit at most 3 lines.
+  const title = String(name || slug.replaceAll("-", " ")).trim();
+  const words = title.split(/\s+/);
+  let size = 84;
+  let lines = [];
+  while (size >= 40) {
+    ctx.font = font(800, size);
+    lines = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (ctx.measureText(next).width <= maxWidth || !line) line = next;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    if (lines.length <= 3) break;
+    size -= 8;
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.font = font(800, size);
+  const lineHeight = size * 1.18;
+  const startY = 250;
+  lines.slice(0, 3).forEach((line, i) => ctx.fillText(line, x, startY + i * lineHeight));
+
+  // Accent bar under the title.
+  const barY = startY + Math.min(lines.length, 3) * lineHeight - size * 0.55;
+  ctx.fillStyle = "#67e8f9";
+  ctx.fillRect(rtl ? W - margin - 140 : margin, barY, 140, 10);
+
+  // Footer: free/private promise + canonical URL (always LTR).
+  ctx.direction = "ltr";
+  ctx.textAlign = rtl ? "right" : "left";
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.font = font(600, 32);
+  ctx.fillText("100% free · private · no sign-up", x, H - 96);
+  ctx.font = font(700, 30);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${SHARE_HOST}/tools/${slug}`, x, H - 48);
+
+  return canvas;
+}
+
+const shareImageBlob = (props) =>
+  new Promise((resolve, reject) => {
+    try {
+      drawShareImage(props).toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("canvas toBlob failed"))),
+        "image/png"
+      );
+    } catch (err) { reject(err); }
+  });
+
 export function ShareImageButton({ slug, name, locale = "en" }) {
   const t = extrasLabels(locale);
-  const path = `/tools/${slug}/opengraph-image`;
+  const s = SHARE_LABELS[locale] || SHARE_LABELS.en;
+  const [busy, setBusy] = useState(false);
+
+  const download = async () => {
+    const blob = await shareImageBlob({ slug, name, locale });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug}-hamzixtech.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const onDownload = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await download();
+      trackEvent("share_image_download", { item_id: slug });
+    } catch { /* canvas unavailable: nothing else to offer */ }
+    setBusy(false);
+  };
+
+  const onCopy = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+        throw new Error("ClipboardItem unsupported");
+      }
+      // Promise form keeps Safari's user-gesture requirement happy.
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": shareImageBlob({ slug, name, locale }) }),
+      ]);
+      toast(s.imageCopied);
+      trackEvent("share_image_copy", { item_id: slug });
+    } catch {
+      // Graceful fallback: give them the file instead.
+      try {
+        await download();
+        toast(s.copyFailed);
+        trackEvent("share_image_download", { item_id: slug, fallback: "copy" });
+      } catch { /* canvas unavailable */ }
+    }
+    setBusy(false);
+  };
+
   return (
     <span className="btn-row" style={{ display: "inline-flex", margin: 0 }}>
-      <a className="btn secondary small" href={path} download={`${slug}-hamzixtech.png`}
-        onClick={() => trackEvent("share_image_download", { item_id: slug })}>
+      <button type="button" className="btn secondary small" disabled={busy} onClick={onDownload}>
         {t.downloadImage}
-      </a>
-      <button type="button" className="btn secondary small"
-        onClick={async () => {
-          const url = `${window.location.origin}${path}`;
-          if (await copyText(url)) toast(t.copied);
-        }}>
-        ⧉ {t.copyImageLink}
+      </button>
+      <button type="button" className="btn secondary small" disabled={busy} onClick={onCopy}>
+        ⧉ {s.copyImage}
       </button>
       <span className="sr-only">{name || slug} {t.shareImage}</span>
     </span>

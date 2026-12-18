@@ -37,7 +37,18 @@ export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
   const article = getArticle(slug);
   if (article) {
-    return pageMetadata({ locale: "en", path: `/blog/${slug}`, title: article.title, description: article.desc, type: "article" });
+    // Articles exist in English only, so the default hreflang
+    // set (which advertises /ur/blog/<slug>, /ar/blog/<slug>, …
+    // — 55 URLs that 404) must be narrowed to en + x-default,
+    // both pointing at the one real URL. Canonical is unchanged.
+    const meta = pageMetadata({ locale: "en", path: `/blog/${slug}`, title: article.title, description: article.desc, type: "article" });
+    return {
+      ...meta,
+      alternates: {
+        canonical: meta.alternates.canonical,
+        languages: { en: `/blog/${slug}`, "x-default": `/blog/${slug}` },
+      },
+    };
   }
   const tool = getTool(toolSlugFromGuide(slug) || "");
   if (!tool) return {};

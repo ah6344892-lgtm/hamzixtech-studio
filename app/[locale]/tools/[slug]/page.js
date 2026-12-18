@@ -5,7 +5,7 @@ import { getCategory, getTool, relatedTools, tools } from "@/lib/tools";
 import ToolCard, { isNewTool } from "@/components/ToolCard";
 import ToolWidget from "@/components/ToolWidget";
 import { AdSlot, ShareButtons, ToolRating } from "@/components/ui-client";
-import { EmbedBoxEnhanced, FeedbackWidget, RatingUsageInfo, ShareImageButton } from "@/components/tool-page-extras";
+import { FeedbackWidget, RatingUsageInfo, ShareImageButton } from "@/components/tool-page-extras";
 import { FavoriteButton, ToolVisitTracker } from "@/components/personal-tools";
 import { formatGuideDate, guideSlugFor, GUIDE_UPDATED } from "@/lib/guides";
 import { toolsByCategory } from "@/lib/tools";
@@ -216,7 +216,6 @@ export default async function ToolPage({ params }) {
 
       <AdSlot slot="tool-page" />
 
-      <EmbedBoxEnhanced slug={tool.slug} name={local.name} locale={locale} />
       <RatingUsageInfo slug={tool.slug} locale={locale} />
       <FeedbackWidget slug={tool.slug} name={local.name} locale={locale} />
 

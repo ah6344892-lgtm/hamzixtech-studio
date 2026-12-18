@@ -22,6 +22,18 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+// Localized page label with a guaranteed fallback. t.pages has
+// no "accessibility" entry in any locale (the label lives at
+// t.accessibility), which left that page with no <title>, an
+// empty <h1> and empty breadcrumb/sitemap/footer links in all
+// 6 languages. Fall back to a same-named top-level UI label,
+// then to a humanized slug, so no static page can ever render
+// title-less again even if a future slug lacks a label.
+const pageLabel = (t, slug) =>
+  t.pages[slug] ||
+  (typeof t[slug] === "string" ? t[slug] : null) ||
+  slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
 const pageDescription = (slug, locale, t) => {
   if (slug === "contact") return `${t.pages.contact} — ${site.name}. ${t.responseTime}`;
   if (slug === "faq") return `${t.pages.faq} — ${site.name}. ${t.blogIntro ? fill(t.blogIntro, { site: site.name }) : ""}`;
@@ -36,7 +48,7 @@ export async function generateMetadata({ params }) {
   return pageMetadata({
     locale,
     path: `/${page}`,
-    title: t.pages[page],
+    title: pageLabel(t, page),
     description: pageDescription(page, locale, t),
   });
 }
@@ -92,7 +104,7 @@ export default async function StaticPage({ params }) {
   if (!staticSlugs.includes(page)) notFound();
   const t = getUi(locale);
   const lp = (path) => localePath(locale, path);
-  const label = t.pages[page];
+  const label = pageLabel(t, page);
   const isEn = locale === "en";
 
   // ── Contact ──────────────────────────────────────────────
@@ -197,7 +209,7 @@ export default async function StaticPage({ params }) {
               <li><Link href={lp("/blog")}>{t.blogTitle}</Link></li>
               {staticSlugs.map((slug) => (
                 <li key={slug}>
-                  <Link href={lp(`/${slug}`)}>{t.pages[slug]}</Link>
+                  <Link href={lp(`/${slug}`)}>{pageLabel(t, slug)}</Link>
                 </li>
               ))}
             </ul>

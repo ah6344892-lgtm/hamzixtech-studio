@@ -45,7 +45,7 @@ function matchScore(tool, q) {
   return score;
 }
 
-function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = true }) {
+function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = true, basePath = "" }) {
   return (
     <article className="tool-card" data-cat={tool.category}>
       {showFavorite && labels.addFavorite ? (
@@ -59,7 +59,7 @@ function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = tr
           }}
         />
       ) : null}
-      <Link href={tool.href} className="tool-card-main">
+      <Link href={tool.href || `${basePath}/tools/${tool.slug}`} className="tool-card-main">
         <span className="tool-card-top">
           <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
           {tool.isNew && labels.newBadge ? <span className="new-badge">{labels.newBadge}</span> : null}
@@ -76,7 +76,7 @@ function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = tr
   );
 }
 
-export default function HomeSearch({ tools, categories, labels, mode = "tools", popular = [] }) {
+export default function HomeSearch({ tools, categories, labels, mode = "tools", popular = [], basePath = "" }) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [recent, setRecent] = useState([]);
@@ -220,6 +220,7 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools", 
                   labels={labels}
                   categoryName={categoryName(tool.category)}
                   showFavorite={mode === "tools"}
+                  basePath={basePath}
                 />
               ))}
             </div>

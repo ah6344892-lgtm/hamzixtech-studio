@@ -18,7 +18,7 @@ import { ToolErrorBoundary } from "./tool-helpers";
 /* ── Cycle 3 performance: widget groups are code-split ──────────
    Previously every tool page shipped ALL 223 widgets (~580 kB raw
    JS). Now each widgets-*.js file is its own chunk and a tool page
-   loads only its own group (the 28 core widgets below stay in this
+   loads only its own group (the 27 core widgets below stay in this
    file). next/dynamic keeps SSR on, so the widget HTML is still
    prerendered into the static page (streamed in and swapped over
    the skeleton by an inline script; a <noscript> style reveals
@@ -70,9 +70,8 @@ const WIDGET_GROUP = {
   "serp-snippet-preview": "b", "robots-txt-generator": "b", "readability-checker": "b", "image-to-base64": "b",
   "base64-to-image": "b", "image-cropper": "b", "rotate-flip-image": "b", "color-palette-generator": "b",
   "gradient-generator": "b", "box-shadow-generator": "b", "border-radius-generator": "b", "hashtag-generator": "b",
-  "business-name-generator": "b", "username-generator": "b", "random-name-picker": "b", "dice-roller": "b",
+  "username-generator": "b", "random-name-picker": "b", "dice-roller": "b",
   "coin-flipper": "b", "random-color-generator": "b", "barcode-generator": "b", "headline-generator": "b",
-  "slogan-generator": "b",
   "mp4-to-mp3-converter": "media", "wav-to-mp3-converter": "media", "mp3-to-wav-converter": "media", "audio-trimmer": "media",
   "voice-recorder": "media", "mp4-to-gif-converter": "media", "image-to-pdf-converter": "media", "merge-pdf": "media",
   "split-pdf": "media",
@@ -87,7 +86,7 @@ const WIDGET_GROUP = {
   "electricity-bill-calculator": "extra", "sleep-calculator": "extra", "love-calculator": "extra", "invoice-generator": "extra",
   "whatsapp-link-generator": "extra", "utm-builder": "extra", "youtube-thumbnail-downloader": "extra", "currency-converter": "extra",
   "signature-generator": "extra", "certificate-generator": "extra",
-  "ai-prompt-generator": "trending", "instagram-bio-generator": "trending", "cover-letter-generator": "trending", "resume-builder": "trending",
+  "ai-prompt-generator": "trending", "instagram-bio-generator": "trending", "resume-builder": "trending",
   "link-in-bio-generator": "trending", "marla-kanal-converter": "trending", "gold-price-calculator": "trending", "pakistan-income-tax-calculator": "trending",
   "passport-photo-maker": "trending", "period-calculator": "trending", "pregnancy-calculator": "trending", "typing-speed-test": "trending",
   "reaction-time-test": "trending", "sudoku-generator": "trending", "baby-name-generator": "trending", "image-upscaler": "trending",
@@ -150,9 +149,6 @@ const WIDGET_GROUP = {
   "video-speed-changer": "finalA",
   "reverse-video": "finalA",
   "subtitle-generator": "finalB",
-  "caption-generator": "finalB",
-  "email-writer": "finalB",
-  "story-generator": "finalB",
   "poem-generator": "finalB",
   "online-notepad": "finalB",
   "whiteboard-tool": "finalB",
@@ -588,95 +584,6 @@ function ParaphrasingTool() {
         </div>
       )}
       <p className="hint">Basic synonym-based rewriter that runs free in your browser — read the result and smooth any awkward phrases in your own voice.</p>
-    </div>
-  );
-}
-
-const COMMON_MISTAKES = [
-  [/\bcould of\b/gi, "could have"], [/\bshould of\b/gi, "should have"], [/\bwould of\b/gi, "would have"],
-  [/\byour welcome\b/gi, "you're welcome"], [/\balot\b/gi, "a lot"], [/\bdefinately\b/gi, "definitely"],
-  [/\bseperate\b/gi, "separate"], [/\boccured\b/gi, "occurred"], [/\brecieve\b/gi, "receive"],
-  [/\bteh\b/gi, "the"], [/\bthier\b/gi, "their"], [/\badress\b/gi, "address"], [/\bgoverment\b/gi, "government"],
-  [/\benviroment\b/gi, "environment"], [/\bneccessary\b/gi, "necessary"], [/\baccomodate\b/gi, "accommodate"],
-  [/\buntill\b/gi, "until"], [/\bwithing\b/gi, "within"], [/\bwich\b/gi, "which"], [/\bbecuase\b/gi, "because"],
-  [/\btheir is\b/gi, "there is"], [/\btheir are\b/gi, "there are"], [/\bits a\b/gi, "it's a"],
-  [/\bmore better\b/gi, "better"], [/\bmore easier\b/gi, "easier"], [/\bmost fastest\b/gi, "fastest"],
-];
-
-function checkGrammar(text) {
-  const issues = [];
-  let fixed = text;
-  const apply = (regex, replacement, label) => {
-    const matches = fixed.match(regex);
-    if (matches) {
-      issues.push(`${label} (${matches.length}×)`);
-      fixed = fixed.replace(regex, replacement);
-    }
-  };
-  apply(/[ \t]{2,}/g, " ", "Removed double spaces");
-  apply(/\s+([,.!?;:])/g, "$1", "Removed space before punctuation");
-  apply(/([,.!?;:])([A-Za-z])/g, "$1 $2", "Added missing space after punctuation");
-  apply(/\b(\w+)(\s+\1\b)+/gi, "$1", "Removed repeated words");
-  COMMON_MISTAKES.forEach(([re, rep]) => apply(re, rep, `Fixed common mistake → “${rep}”`));
-  apply(/\bi\b/g, "I", "Capitalized the pronoun “I”");
-  apply(/\ba ([aeiouAEIOU])/g, "an $1", "Changed “a” to “an” before a vowel");
-  apply(/([.!?]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase(), "Capitalized sentence starts");
-  fixed = fixed.replace(/^\s*([a-z])/, (m, c) => {
-    issues.push("Capitalized the first letter");
-    return c.toUpperCase();
-  });
-  apply(/([!?])[!?]+/g, "$1", "Removed repeated punctuation");
-  const opens = (fixed.match(/\(/g) || []).length, closes = (fixed.match(/\)/g) || []).length;
-  if (opens !== closes) issues.push(`⚠ Unbalanced brackets: ${opens} opening vs ${closes} closing — please check manually`);
-  const quotes = (fixed.match(/"/g) || []).length;
-  if (quotes % 2 === 1) issues.push("⚠ Odd number of quotation marks — one may be missing");
-  if (fixed.trim() && !/[.!?]["')\]]*\s*$/.test(fixed.trim())) {
-    fixed = fixed.trimEnd() + ".";
-    issues.push("Added a full stop at the end");
-  }
-  return { fixed, issues };
-}
-
-function GrammarChecker() {
-  const [input, setInput] = useState("");
-  const [output, setOutput] = useState("");
-  const [issues, setIssues] = useState(null);
-  const [error, setError] = useState("");
-  const run = () => {
-    setError(""); setOutput(""); setIssues(null);
-    if (input.trim().split(/\s+/).length < 3) { setError("Please enter at least a short sentence to check."); return; }
-    const { fixed, issues: found } = checkGrammar(input);
-    setOutput(fixed); setIssues(found);
-  };
-  return (
-    <div className="widget">
-      <div>
-        <label className="field-label" htmlFor="gram-input">Text to check</label>
-        <textarea id="gram-input" value={input} onChange={(e) => setInput(e.target.value)}
-          placeholder="Paste your email, essay or paragraph to check capitalization, spacing, repeated words and punctuation…" />
-        <div className="char-count">{input.length.toLocaleString()} characters</div>
-      </div>
-      <div className="btn-row">
-        <button type="button" className="btn" onClick={run}>✅ Check Grammar</button>
-        <button type="button" className="btn secondary" onClick={() => { setInput(""); setOutput(""); setIssues(null); setError(""); }}>Clear</button>
-      </div>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      {issues !== null && (
-        <div className={issues.length ? "note-box" : "success-box"} role="status">
-          {issues.length === 0
-            ? "🎉 No common mistakes found. Still give it a human read-through for deeper grammar."
-            : (<><strong>{issues.length} issue{issues.length === 1 ? "" : "s"} found &amp; fixed:</strong>
-                <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>{issues.map((i, k) => <li key={k}>{i}</li>)}</ul></>)}
-        </div>
-      )}
-      {output && (
-        <div>
-          <label className="field-label">Corrected text</label>
-          <div className="output-box">{output}</div>
-          <div className="btn-row" style={{ marginTop: 10 }}><CopyButton text={output} label="Copy corrected text" /></div>
-        </div>
-      )}
-      <p className="hint">Rule-based checker running free in your browser — great for common mistakes; complex grammar still deserves a human proofread.</p>
     </div>
   );
 }
@@ -2181,7 +2088,6 @@ function RandomNumberGenerator() {
 const WIDGETS = {
   "text-summarizer": TextSummarizer,
   "paraphrasing-tool": ParaphrasingTool,
-  "grammar-checker": GrammarChecker,
   "essay-generator": EssayGenerator,
   "word-counter": WordCounter,
   "case-converter": CaseConverter,

@@ -11,6 +11,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 const AOS_JS = "https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js";
+const AOS_JS_SRI = "sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ";
 
 // Elements that receive data-aos (assigned by JS so search-grid
 // cards, which re-render per keystroke, can be excluded).
@@ -47,6 +48,8 @@ function loadAos() {
   aosPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = AOS_JS;
+    script.integrity = AOS_JS_SRI;
+    script.crossOrigin = "anonymous";
     script.async = true;
     script.onload = () => (window.AOS ? resolve(window.AOS) : reject(new Error("AOS missing")));
     script.onerror = () => reject(new Error("AOS CDN failed"));

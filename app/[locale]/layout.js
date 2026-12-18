@@ -81,6 +81,33 @@ export const viewport = {
   ],
 };
 
+// Content Security Policy delivered via <meta> — the ONLY CSP
+// mechanism that works on GitHub Pages (static hosting ignores
+// public/_headers, and next.config headers() is excluded from the
+// static export). Keep in sync with next.config.mjs headers() and
+// public/_headers, which add frame-ancestors on hosts that support
+// response headers; frame-ancestors/report-uri/sandbox are ignored
+// in a meta-delivered policy, so they are deliberately omitted here.
+// 'unsafe-inline' is required: static export has no per-request
+// nonce, and Next hydration + theme/GA/Clarity bootstraps are inline.
+// 'unsafe-eval'/'wasm-unsafe-eval' are required by the in-browser
+// wasm engines (FFmpeg/Tesseract/7z); blob: script-src lets FFmpeg
+// import its core from a blob URL inside its worker.
+// connect-src keeps https: on purpose — narrowing it would break
+// live tools: RDAP lookups redirect from rdap.org to arbitrary
+// registry hosts, AI image/audio download URLs come back from the
+// Studio API on hosts we do not control, and GA/AdSense/Clarity
+// beacons use varying Google/Microsoft hosts. Known connect hosts
+// in code: Studio API (workers.dev), cdn.jsdelivr.net (FFmpeg core,
+// Tesseract worker/core, DejaVu font), tessdata.projectnaptha.com
+// (OCR language data), api.allorigins.win (user-URL proxy for SEO
+// checkers), dns.google, rdap.org, api.ipify.org, api64.ipify.org,
+// api.datamuse.com, api.dictionaryapi.dev, api.mymemory.translated.net,
+// api.frankfurter.app, api.aladhan.com, api.certspotter.com,
+// api.pwnedpasswords.com, plus GA/AdSense/Clarity endpoints.
+const CONTENT_SECURITY_POLICY =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://adservice.google.com https://www.google.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://hamzixtech-studio-api-v2-pro-github-ready.ah164428565.workers.dev https: blob: data:; worker-src 'self' blob: https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests";
+
 // Runs before first paint: applies saved theme (or the device
 // preference) so there is no flash of the wrong theme.
 const themeScript = `(function(){try{var t=localStorage.getItem("ht-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;var a=JSON.parse(localStorage.getItem("ht-a11y")||"{}");if(a.fontScale&&a.fontScale!==100){document.documentElement.style.fontSize=a.fontScale+"%";}if(a.contrast){document.documentElement.dataset.contrast="high";}if(a.reading){document.documentElement.dataset.reading="on";}}catch(e){document.documentElement.dataset.theme="light";}})();`;
@@ -139,12 +166,16 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html lang={langTagFor(locale)} dir={dirFor(locale)} className={fontClasses} suppressHydrationWarning>
       <head>
+        {/* CSP + referrer policy first, before any script/style they
+            govern. Meta delivery is what GitHub Pages enforces. */}
+        <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* AOS (Animate On Scroll) — boss-requested CDN animation.
             Safety: globals.css keeps [data-aos] visible until JS
             adds .aos-ready right before AOS.init(), so a CDN or JS
             failure can never blank the page. */}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossOrigin="anonymous" />
         <noscript><style>{`[data-aos]{opacity:1!important;transform:none!important}`}</style></noscript>
         <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog & Guides`} href="/feed.xml" />
         {(gaId || adsenseId) ? (

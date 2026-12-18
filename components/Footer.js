@@ -31,7 +31,8 @@ export default function Footer({ locale = "en" }) {
     ["glossary", t.pages.glossary],
     ["security", t.pages.security],
     ["comparison", t.pages.comparison],
-    ["accessibility", t.pages.accessibility],
+    // t.pages has no accessibility label; it lives at t.accessibility.
+    ["accessibility", t.pages.accessibility || t.accessibility],
     ["student-tools", t.pages["student-tools"]],
     ["youtuber-tools", t.pages["youtuber-tools"]],
     ["business-tools", t.pages["business-tools"]],
@@ -52,7 +53,7 @@ export default function Footer({ locale = "en" }) {
       <div className="footer-grid">
         <div className="footer-brand">
           <Link href={lp("/")} className="logo footer-logo">
-            <LogoMark />
+            <LogoMark idSuffix="footer" />
             <span>{site.name}</span>
           </Link>
           <p>{t.footerText}</p>

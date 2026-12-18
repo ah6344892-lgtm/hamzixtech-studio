@@ -16,17 +16,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { converterBySlug, converterDefs, FORMAT_INFO, allPairs } from "@/lib/converters-v8";
 import { downloadBlob, formatBytes, copyText } from "./tool-helpers";
 
+// Pinned CDN builds with Subresource Integrity. (Dynamic import()
+// engines below — UTIF, 7z-wasm, woff2-encoder, FFmpeg core — cannot
+// carry SRI; they stay pinned to exact versions in the CSP-allowed
+// jsDelivr origin instead.)
 const CDN = {
-  jszip: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
-  xlsx: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
-  mammoth: "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+  jszip: { src: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", integrity: "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" },
+  xlsx: { src: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", integrity: "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" },
+  mammoth: { src: "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", integrity: "sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" },
 };
 const scriptCache = {};
-function loadScript(src) {
+function loadScript({ src, integrity }) {
   if (!scriptCache[src]) {
     scriptCache[src] = new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = src;
+      if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; }
       s.async = true;
       s.onload = resolve;
       s.onerror = () => { delete scriptCache[src]; reject(new Error("engine failed to load — check your connection and retry")); };
@@ -260,14 +265,69 @@ const stripTagsToText = (html) => {
   return (doc.body?.innerText || doc.body?.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
 };
 
+// Sanitizer for downloadable HTML (DOCX -> HTML). The output file
+// must be inert when opened: no script-capable elements, no event
+// handlers, no javascript:/vbscript:/data:text/html URLs, no CSS
+// expression()/url() tricks — while keeping legitimate document
+// markup (headings, tables, lists, links, embedded data:image
+// pictures from the DOCX) intact.
 function sanitizeHtml(html) {
   const doc = new DOMParser().parseFromString(html, "text/html");
-  doc.querySelectorAll("script,style,iframe,object,embed,link,meta,form,base").forEach((n) => n.remove());
+  // Script-capable / embedding / form / foreign-content elements.
+  // svg+math are removed wholesale: their animation/link elements
+  // are a classic mutation-XSS route and documents do not need them.
+  doc.querySelectorAll(
+    "script,style,iframe,object,embed,link,meta,form,base,frame,frameset," +
+    "applet,input,button,textarea,select,option,svg,math,template,noscript," +
+    "audio,video,source,track,portal,slot,canvas,title"
+  ).forEach((n) => n.remove());
+  // Strip HTML comments (conditional-comment / parser-differential tricks).
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT);
+  const comments = [];
+  while (walker.nextNode()) comments.push(walker.currentNode);
+  comments.forEach((n) => n.remove());
+
+  const URL_ATTRS = new Set([
+    "href", "src", "action", "formaction", "xlink:href", "poster",
+    "background", "cite", "longdesc", "data", "ping", "manifest",
+    "dynsrc", "lowsrc", "usemap", "profile", "xmlns:xlink",
+  ]);
+  // Browsers ignore ASCII whitespace/control chars inside a scheme
+  // ("java\tscript:"), so strip them before checking.
+  const compact = (v) => String(v).replace(/[\u0000-\u0020\u007f]/g, "").toLowerCase();
+  const isSafeUrl = (el, name, value) => {
+    const v = compact(value);
+    if (/^(javascript|vbscript|livescript|mocha):/.test(v)) return false;
+    if (v.startsWith("data:")) {
+      // Only embedded raster images (how mammoth inlines DOCX
+      // pictures); data:text/html, data:image/svg+xml etc. are out.
+      return el.tagName === "IMG" && name === "src" &&
+        /^data:image\/(png|jpe?g|gif|webp|bmp);base64,/.test(v);
+    }
+    if (/^(file|blob|about|view-source):/.test(v)) return false;
+    return true; // http(s), mailto, tel, #fragment, relative paths
+  };
+  const isSafeStyle = (value) =>
+    !/(expression\s*\(|javascript:|vbscript:|url\s*\(|behavior\s*:|-moz-binding|@import)/i
+      .test(compact(value));
+
   doc.querySelectorAll("*").forEach((el) => {
     [...el.attributes].forEach((a) => {
       const name = a.name.toLowerCase();
-      if (name.startsWith("on") || ((name === "href" || name === "src") && /^\s*(javascript|data|vbscript):/i.test(a.value))) el.removeAttribute(a.name);
+      if (
+        name.startsWith("on") ||              // onclick, onerror, ...
+        name === "srcdoc" || name === "sandbox" ||
+        name === "formaction" || name === "xlink:href" ||
+        (URL_ATTRS.has(name) && !isSafeUrl(el, name, a.value)) ||
+        (name === "style" && !isSafeStyle(a.value))
+      ) {
+        el.removeAttribute(a.name);
+      }
     });
+    // Links opening a new tab must not get window.opener access.
+    if (el.tagName === "A" && el.getAttribute("target") === "_blank") {
+      el.setAttribute("rel", "noopener noreferrer");
+    }
   });
   return doc.body.innerHTML;
 }

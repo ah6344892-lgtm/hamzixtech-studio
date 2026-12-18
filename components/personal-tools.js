@@ -85,16 +85,16 @@ export function ToolVisitTracker({ slug }) {
   return null;
 }
 
-function PersonalCard({ tool, labels }) {
+function PersonalCard({ tool, labels, basePath = "", categoryNames = {} }) {
   return (
     <article className="tool-card" data-cat={tool.category}>
       <FavoriteButton slug={tool.slug} labels={labels} />
-      <Link href={tool.href} className="tool-card-main">
+      <Link href={tool.href || `${basePath}/tools/${tool.slug}`} className="tool-card-main">
         <span className="tool-card-top">
           <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
           {tool.isNew && labels.newBadge ? <span className="new-badge">{labels.newBadge}</span> : null}
         </span>
-        {tool.categoryName ? <span className="badge" data-cat={tool.category}>{tool.categoryName}</span> : null}
+        {(tool.categoryName || categoryNames[tool.category]) ? <span className="badge" data-cat={tool.category}>{tool.categoryName || categoryNames[tool.category]}</span> : null}
         <h3>{tool.name}</h3>
         <p>{tool.shortDesc}</p>
         <span className="go">{labels.cta} <Icon name="arrowRight" size={15} /></span>
@@ -103,7 +103,7 @@ function PersonalCard({ tool, labels }) {
   );
 }
 
-export function PersonalToolSections({ tools, labels }) {
+export function PersonalToolSections({ tools, labels, basePath = "", categoryNames = {} }) {
   const [favorites, setFavorites] = useState([]);
   const [recent, setRecent] = useState([]);
 
@@ -154,7 +154,7 @@ export function PersonalToolSections({ tools, labels }) {
           <PersonalToolbar labels={labels} knownSlugs={knownSlugs} hasFavorites />
           <div className="grid">
             {favoriteTools.map((tool) => (
-              <PersonalCard key={tool.slug} tool={tool} labels={labels} />
+              <PersonalCard key={tool.slug} tool={tool} labels={labels} basePath={basePath} categoryNames={categoryNames} />
             ))}
           </div>
         </section>
@@ -175,7 +175,7 @@ export function PersonalToolSections({ tools, labels }) {
           ) : null}
           <div className="grid">
             {recentTools.map((tool) => (
-              <PersonalCard key={tool.slug} tool={tool} labels={labels} />
+              <PersonalCard key={tool.slug} tool={tool} labels={labels} basePath={basePath} categoryNames={categoryNames} />
             ))}
           </div>
         </section>

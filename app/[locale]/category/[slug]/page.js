@@ -7,7 +7,7 @@ import { isNewTool } from "@/components/ToolCard";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
-import { getCategoryIntro, internalLinks } from "@/lib/collections";
+import { articleHref, getCategoryIntro, internalLinks } from "@/lib/collections";
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>
@@ -153,8 +153,11 @@ export default async function CategoryPage({ params }) {
             {(cross.collections || []).map((slug) => (
               <Link key={slug} href={lp(`/${slug}`)} className="chip">{slug.replaceAll("-", " ")}</Link>
             ))}
+            {/* Articles are English-only (/blog/<slug>); a locale
+                prefix here would 404. See articleHref in
+                lib/collections.js. */}
             {(cross.articles || []).map((slug) => (
-              <Link key={slug} href={lp(`/blog/${slug}`)} className="chip">{slug.replaceAll("-", " ")}</Link>
+              <Link key={slug} href={articleHref(slug)} hrefLang="en" className="chip">{slug.replaceAll("-", " ")}</Link>
             ))}
           </div>
         </section>
