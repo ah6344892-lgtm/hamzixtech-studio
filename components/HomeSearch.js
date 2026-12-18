@@ -11,6 +11,7 @@ import Link from "next/link";
 import { FavoriteButton } from "./personal-tools";
 import { clearRecentSearches, readRecentSearches, saveRecentSearch } from "./ui-client";
 import { CategoryIcon, Icon } from "./icons";
+import { normalizeSearchTools } from "@/lib/tool-search-data";
 
 // Typo tolerance: a query word matches if it appears directly,
 // or a haystack word is within edit distance 1 (2 for long
@@ -59,7 +60,7 @@ function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = tr
           }}
         />
       ) : null}
-      <Link href={tool.href || `${basePath}/tools/${tool.slug}`} className="tool-card-main">
+      <div className="tool-card-main">
         <span className="tool-card-top">
           <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
           {tool.isNew && labels.newBadge ? <span className="new-badge">{labels.newBadge}</span> : null}
@@ -67,16 +68,17 @@ function ToolGridCard({ tool, labels, categoryName, showFavorite, showBadge = tr
         {showBadge && categoryName ? (
           <span className="badge" data-cat={tool.category}>{categoryName}</span>
         ) : null}
-        <h3>{tool.name}</h3>
+        <Link href={tool.href || `${basePath}/tools/${tool.slug}`} className="ct cl">{tool.name}</Link>
         <p>{tool.shortDesc}</p>
         {tool.meta ? <span className="guide-card-meta">{tool.meta}</span> : null}
-        <span className="go">{labels.cta} <Icon name="arrowRight" size={15} /></span>
-      </Link>
+        <span className="go" aria-hidden="true">{labels.cta} <Icon name="arrowRight" size={15} /></span>
+      </div>
     </article>
   );
 }
 
-export default function HomeSearch({ tools, categories, labels, mode = "tools", popular = [], basePath = "" }) {
+export default function HomeSearch({ tools: rawTools, categories, labels, mode = "tools", popular = [], basePath = "" }) {
+  const tools = useMemo(() => normalizeSearchTools(rawTools), [rawTools]);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [recent, setRecent] = useState([]);
@@ -271,7 +273,8 @@ export default function HomeSearch({ tools, categories, labels, mode = "tools", 
 /* ── Category page browser: filter + sort + live count ────────
    Server renders the full grid first (SEO/no-JS safe); the
    controls then filter/sort in the browser. */
-export function CategoryBrowser({ tools, labels, locale = "en" }) {
+export function CategoryBrowser({ tools: rawTools, labels, locale = "en" }) {
+  const tools = useMemo(() => normalizeSearchTools(rawTools), [rawTools]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("default");
 

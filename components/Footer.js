@@ -42,7 +42,7 @@ export default function Footer({ locale = "en" }) {
     <footer className="site-footer">
       <div className="footer-newsletter">
         <div className="footer-newsletter-text">
-          <h4>{t.newsletterTitle}</h4>
+          <p className="fh">{t.newsletterTitle}</p>
           <p>{t.newsletterText}</p>
         </div>
         <NewsletterForm
@@ -65,7 +65,7 @@ export default function Footer({ locale = "en" }) {
         </div>
 
         <nav className="footer-col-cats" data-aos="fade-up" aria-label={t.categories}>
-          <h4>{t.categories}</h4>
+          <p className="fh">{t.categories}</p>
           <ul>
             {categories.map((c) => (
               <li key={c.slug}>
@@ -80,7 +80,7 @@ export default function Footer({ locale = "en" }) {
         </nav>
 
         <nav className="footer-col-popular" data-aos="fade-up" aria-label={t.popularTools}>
-          <h4>{t.popularTools}</h4>
+          <p className="fh">{t.popularTools}</p>
           <ul>
             {popular.map((tool) => (
               <li key={tool.slug}>
@@ -94,7 +94,7 @@ export default function Footer({ locale = "en" }) {
         </nav>
 
         <nav className="footer-col-company" data-aos="fade-up" aria-label={t.company}>
-          <h4>{t.company}</h4>
+          <p className="fh">{t.company}</p>
           <ul>
             {companyLinks.map(([slug, label]) => (
               <li key={slug}>
@@ -106,7 +106,7 @@ export default function Footer({ locale = "en" }) {
         </nav>
 
         <nav className="footer-col-langs" data-aos="fade-up" aria-label={t.languages}>
-          <h4>{t.languages}</h4>
+          <p className="fh">{t.languages}</p>
           <ul>
             {locales.map((code) => (
               <li key={code}>

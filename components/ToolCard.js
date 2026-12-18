@@ -25,7 +25,7 @@ export default function ToolCard({ tool, locale = "en", showCategory = false }) 
           removed: t.favoriteRemoved,
         }}
       />
-      <Link href={localePath(locale, `/tools/${tool.slug}`)} className="tool-card-main">
+      <div className="tool-card-main">
         <span className="tool-card-top">
           <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
           {isNew ? <span className="new-badge">{t.newBadge}</span> : null}
@@ -33,10 +33,10 @@ export default function ToolCard({ tool, locale = "en", showCategory = false }) 
         {showCategory && category ? (
           <span className="badge" data-cat={tool.category}>{localizedCategory(category, locale).name}</span>
         ) : null}
-        <h3>{local.name}</h3>
+        <Link href={localePath(locale, `/tools/${tool.slug}`)} className="ct cl">{local.name}</Link>
         <p>{local.desc}</p>
-        <span className="go">{t.useTool} <Icon name="arrowRight" size={15} /></span>
-      </Link>
+        <span className="go" aria-hidden="true">{t.useTool} <Icon name="arrowRight" size={15} /></span>
+      </div>
     </article>
   );
 }

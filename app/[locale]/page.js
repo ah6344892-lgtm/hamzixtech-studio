@@ -8,8 +8,23 @@ import { HeroStats } from "@/components/motion-client";
 import { fill, getUi, localePath, locales, localizedCategory, localizedTool } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { CategoryIcon, Icon } from "@/components/icons";
-import { AdSlot } from "@/components/ui-client";
+import { AdSlot, ShareButtons } from "@/components/ui-client";
 import { collections } from "@/lib/collections";
+
+// Short homepage title (Seobility: old title was 595px, limit
+// ~580px). Brand + count + main keyword, localized per locale.
+function homeTitle(locale) {
+  const count = `${tools.length}+`;
+  const titles = {
+    en: `${site.name} — ${count} Free Online Tools`,
+    ur: `${site.name} — ${count} مفت آن لائن ٹولز`,
+    ar: `${site.name} — ${count} أداة مجانية عبر الإنترنت`,
+    fr: `${site.name} — ${count} outils gratuits en ligne`,
+    es: `${site.name} — ${count} herramientas gratuitas en línea`,
+    "roman-urdu": `${site.name} — ${count} Muft Online Tools`,
+  };
+  return titles[locale] || titles.en;
+}
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -17,7 +32,7 @@ export async function generateMetadata({ params }) {
   return pageMetadata({
     locale,
     path: "/",
-    title: `${site.name} — ${site.tagline} | ${tools.length}+ ${t.allTools}`,
+    title: homeTitle(locale),
     description: t.metaDesc || fill(t.heroText, { count: tools.length }),
     keywords: [
       "free online tools", "smart tools", "word counter", "calculators", "zakat calculator",
@@ -31,17 +46,22 @@ export default async function HomePage({ params }) {
   const t = getUi(locale);
   const lp = (path) => localePath(locale, path);
 
+  // Compact tuples [slug, name, desc, category, keywords, enName,
+  // isNew] instead of objects: repeating 7 keys x 555 tools added
+  // ~25 KB to the homepage RSC payload. Keywords trimmed to the
+  // first 3 phrases (search haystack already has name + desc).
+  // Normalized back to objects in lib/tool-search-data.js.
   const searchTools = tools.map((tool) => {
     const local = localizedTool(tool, locale);
-    return {
-      slug: tool.slug,
-      name: local.name,
-      ...(local.name !== tool.name ? { enName: tool.name } : {}),
-      shortDesc: local.desc,
-      category: tool.category,
-      ...(isNewTool(tool.slug) ? { isNew: true } : {}),
-      keywords: tool.keywords.join(" "),
-    };
+    return [
+      tool.slug,
+      local.name,
+      local.desc,
+      tool.category,
+      tool.keywords.slice(0, 3).join(" "),
+      local.name !== tool.name ? tool.name : "",
+      isNewTool(tool.slug) ? 1 : 0,
+    ];
   });
   const popularTools = popularSlugs.map(getTool).filter(Boolean);
   const trendingTools = ["image-enhancer","pdf-compressor","caption-generator","resume-builder","quote-calculator","advanced-zakat-calculator","photo-editor","subtitle-generator"].map(getTool).filter(Boolean);
@@ -136,6 +156,13 @@ export default async function HomePage({ params }) {
             <span><Icon name="check" size={15} /> {t.trustNoSignup}</span>
             <span><Icon name="lock" size={15} /> {t.trustFiles}</span>
           </div>
+          <div className="hero-share hero-enter" style={{ "--enter-delay": "500ms" }}>
+            <ShareButtons
+              url={`${site.url}${lp("/")}`}
+              title={homeTitle(locale)}
+              labels={{ share: t.share, copyLink: t.copyLink, copied: t.copied }}
+            />
+          </div>
         </div>
       </section>
 
@@ -223,11 +250,11 @@ export default async function HomePage({ params }) {
           </div>
           <div className="collection-grid">
             {collections.map((c) => (
-              <Link key={c.slug} href={lp(`/${c.slug}`)} className="category-card">
-                <h3>{t.pages[c.slug] || c.name}</h3>
+              <div key={c.slug} className="category-card">
+                <Link href={lp(`/${c.slug}`)} className="ct cl">{t.pages[c.slug] || c.name}</Link>
                 <p>{c.tagline}</p>
                 <span className="category-count">{fill(t.toolsCount, { count: c.tools.length })}</span>
-              </Link>
+              </div>
             ))}
           </div>
         </section>
@@ -243,12 +270,12 @@ export default async function HomePage({ params }) {
               const cat = localizedCategory(category, locale);
               const count = toolsByCategory(category.slug).length;
               return (
-                <Link key={category.slug} href={lp(`/category/${category.slug}`)} className="category-card" data-cat={category.slug}>
+                <div key={category.slug} className="category-card" data-cat={category.slug}>
                   <span className="category-icon" data-cat={category.slug} aria-hidden="true"><CategoryIcon slug={category.slug} size={25} /></span>
-                  <h3>{cat.name}</h3>
+                  <Link href={lp(`/category/${category.slug}`)} className="ct cl">{cat.name}</Link>
                   <p>{cat.tagline}</p>
                   <span className="category-count">{fill(t.toolsCount, { count })}</span>
-                </Link>
+                </div>
               );
             })}
           </div>

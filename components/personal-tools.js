@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CategoryIcon, Icon } from "./icons";
+import { normalizeSearchTools } from "@/lib/tool-search-data";
 
 const FAVORITES_KEY = "ht-favorite-tools";
 const RECENT_KEY = "ht-recent-tools";
@@ -89,21 +90,22 @@ function PersonalCard({ tool, labels, basePath = "", categoryNames = {} }) {
   return (
     <article className="tool-card" data-cat={tool.category}>
       <FavoriteButton slug={tool.slug} labels={labels} />
-      <Link href={tool.href || `${basePath}/tools/${tool.slug}`} className="tool-card-main">
+      <div className="tool-card-main">
         <span className="tool-card-top">
           <span className="icon" data-cat={tool.category} aria-hidden="true"><CategoryIcon slug={tool.category} size={23} /></span>
           {tool.isNew && labels.newBadge ? <span className="new-badge">{labels.newBadge}</span> : null}
         </span>
         {(tool.categoryName || categoryNames[tool.category]) ? <span className="badge" data-cat={tool.category}>{tool.categoryName || categoryNames[tool.category]}</span> : null}
-        <h3>{tool.name}</h3>
+        <Link href={tool.href || `${basePath}/tools/${tool.slug}`} className="ct cl">{tool.name}</Link>
         <p>{tool.shortDesc}</p>
-        <span className="go">{labels.cta} <Icon name="arrowRight" size={15} /></span>
-      </Link>
+        <span className="go" aria-hidden="true">{labels.cta} <Icon name="arrowRight" size={15} /></span>
+      </div>
     </article>
   );
 }
 
-export function PersonalToolSections({ tools, labels, basePath = "", categoryNames = {} }) {
+export function PersonalToolSections({ tools: rawTools, labels, basePath = "", categoryNames = {} }) {
+  const tools = normalizeSearchTools(rawTools);
   const [favorites, setFavorites] = useState([]);
   const [recent, setRecent] = useState([]);
 

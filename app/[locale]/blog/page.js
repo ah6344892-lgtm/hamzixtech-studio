@@ -94,11 +94,11 @@ export default async function BlogPage({ params }) {
           </div>
           <div className="grid">
             {articles.map((a) => (
-              <Link key={a.slug} href={`/blog/${a.slug}`} className="category-card">
-                <h3>{a.title}</h3>
+              <div key={a.slug} className="category-card">
+                <Link href={`/blog/${a.slug}`} className="ct cl">{a.title}</Link>
                 <p>{a.desc}</p>
                 <span className="category-count">{formatGuideDate(a.date, "en")} · {a.reading} min read</span>
-              </Link>
+              </div>
             ))}
           </div>
         </section>
